@@ -1,0 +1,94 @@
+# <img src="logo.png" width="38" alt=""> pepperfilter
+
+Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od konkretnych autorów lub ze słowami, których masz już dość. Kliknij papryczkę obok strzałek głosowania, żeby zacząć. Domyślnie wszystkie okazje pozostają widoczne.
+
+## Pobierz 2.1.6 Beta 1
+
+**[Pobierz paczkę Windows z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-Windows-2.1.6.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
+
+| Przeglądarka na komputerze | Osobny ZIP | Instalacja |
+| --- | --- | --- |
+| Firefox 142+ | [Pobierz Firefox](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-firefox-2.1.6.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
+| Google Chrome | [Pobierz Chrome](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-chromium-2.1.6.zip) | [Tryb dewelopera](#google-chrome) |
+| Microsoft Edge | [Pobierz Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-chromium-2.1.6.zip) | [Tryb dewelopera](#microsoft-edge) |
+
+**Publiczna beta na komputery.** Instalacja i aktualizacje są ręczne. W Firefoksie po restarcie trzeba ponownie wczytać dodatek. Android i iOS pozostają poza zakresem tej wersji. To niezależny projekt, niezwiązany z Pepper.pl.
+
+<details>
+<summary>Zobacz panel i ustawienia na przykładowych danych</summary>
+
+![Panel rozszerzenia](pepperfilter.png)
+
+![Listy blokad](pepperfilter-options.png)
+
+</details>
+
+## Instalacja na Windows
+
+1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. Opcjonalnie porównaj wynik polecenia PowerShell `Get-FileHash .\pepperfilter-Windows-2.1.6.zip` z [sumą SHA-256](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/SHA256SUMS.txt).
+2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
+3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.6`. W paczce Windows znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
+4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
+
+### Firefox 142 lub nowszy
+
+1. Wpisz `about:debugging#/runtime/this-firefox`. Możesz też otworzyć `about:debugging` i wybrać **Ten Firefox**.
+2. Kliknij **Wczytaj tymczasowy dodatek…** (Load Temporary Add-on).
+3. Otwórz rozpakowany folder `Firefox`, zaznacz **plik** `manifest.json` i kliknij **Otwórz**. Sprawdź, czy pepperfilter jest na liście tymczasowych rozszerzeń.
+4. Otwórz [Pepper.pl](https://www.pepper.pl/) lub odśwież kartę. W menu rozszerzeń pod ikoną puzzla możesz przypiąć pepperfilter do paska.
+
+**Po ponownym uruchomieniu Firefoksa** powtórz kroki 1–4. Nie trzeba ponownie pobierać ZIP-a. Przed restartem warto wyeksportować ustawienia.
+
+### Google Chrome
+
+1. Wpisz `chrome://extensions/`.
+2. W prawym górnym rogu włącz **Tryb dewelopera** (Developer mode).
+3. Kliknij **Załaduj rozpakowane** (Load unpacked). Wskaż **folder** `Chrome-Edge`, w którym bezpośrednio znajduje się `manifest.json`. Kliknij **Wybierz folder**.
+4. Sprawdź, czy karta pepperfilter pokazuje wersję 2.1.6 i włączony przełącznik. W menu puzzla kliknij pinezkę przy pepperfilter. Odśwież [Pepper.pl](https://www.pepper.pl/).
+
+### Microsoft Edge
+
+1. Wpisz `edge://extensions/`.
+2. Włącz **Tryb dewelopera** (Developer mode). Jeśli nie widzisz przełącznika, rozwiń menu po lewej.
+3. Kliknij **Załaduj rozpakowane** (Load unpacked). Zaznacz **folder** `Chrome-Edge` zawierający `manifest.json` i potwierdź wybór.
+4. Sprawdź, czy pepperfilter 2.1.6 jest włączony. W menu **Rozszerzenia** wybierz wyświetlanie pepperfilter na pasku narzędzi. Odśwież [Pepper.pl](https://www.pepper.pl/).
+
+W Chrome i Edge pozostaw rozpakowany folder w tej samej lokalizacji. Aktualizacje w tej wersji testowej instalujesz ręcznie. Aby wrócić do wcześniejszej wersji, wyłącz nową kopię i włącz poprzednią. W Firefoksie po restarcie wskaż manifest poprzedniej wersji. Jeśli potrzebujesz kopii ustawień, wybierz **Wszystkie ustawienia → Profile i kopie → Importuj JSON**.
+
+## Co sprawdzić w kilka minut
+
+Najlepiej użyć osobnego profilu przeglądarki do testów. Jeśli pojawi się pytanie o dostęp do witryny, zezwól na działanie na Pepper.pl. **Nie wykonuj wpłaty w ramach testu.** Formularz Stripe obsługuje prawdziwe płatności.
+
+| Próba | Oczekiwany wynik |
+| --- | --- |
+| Na liście okazji kliknij papryczkę przy strzałkach głosowania. | Otwiera się menu, liczba głosów nie zmienia się. Na wąskim ekranie może być widoczna sama papryczka. |
+| Wybierz „Ukryj” przy dwóch różnych ofertach. Kliknij papryczkę na pasku przeglądarki → „Pokaż ukryte okazje” → „Przywróć” przy jednej z nich. | Wraca tylko wybrana oferta. Lista w panelu dotyczy kart wczytanych na bieżącej stronie. |
+| Przy dowolnej widocznej okazji wybierz „Ustawienia” na dole menu → „Listy blokad”. | Druga oferta jest na liście ręcznie ukrytych okazji. Możesz ją przywrócić. W „Przywróconych okazjach” sprawdzisz wyjątki. |
+| Wybierz „Blokuj sklep” przy ofercie z nazwą sklepu zapisaną jako zwykły tekst. | Oferty pasujące do nazwy znikają. Gdy karta nie podaje sklepu, przycisk jest nieaktywny. |
+| Wstrzymaj filtrowanie przełącznikiem na pasku, potem włącz je ponownie. | Ukryte oferty wracają na czas pauzy. Reguły pozostają zapisane. |
+| Przewiń listę, sprawdź nowo wczytane oferty i odśwież stronę. | Filtry nadal działają. Przy każdej ofercie z włączonym menu widzisz jeden przycisk. |
+
+Po teście sprawdź w **Listach blokad**, które reguły chcesz zachować. „Cofnij wyjątek” ponownie poddaje ofertę zwykłym filtrom. Oferta pozostanie widoczna, jeśli żadna reguła jej nie blokuje.
+
+### Jeśli coś nie działa
+
+- **Brak manifestu** – upewnij się, że ZIP jest rozpakowany. W Firefoksie wybierasz plik, a w Chrome i Edge folder zawierający ten plik. W osobnej paczce dla jednej przeglądarki manifest leży bezpośrednio w rozpakowanym katalogu.
+- **Nie widać papryczki** – otwórz listę okazji na Pepper.pl, odśwież ją i sprawdź dostęp rozszerzenia do witryny. Włącz filtrowanie. W **Preferencjach** opcja „Wyłącz menu przy ofertach” powinna być odznaczona.
+- **Dwa przyciski przy ofercie** – sprawdź, czy jednocześnie działa starsza kopia dodatku lub skrypt użytkownika.
+- **Komputer służbowy blokuje instalację** – skonsultuj się z administratorem.
+
+
+## Zgłaszanie błędów
+
+[Otwórz zgłoszenie na GitHubie](https://github.com/erjot74/pepperfilter-releases/issues/new). Podaj wersję przeglądarki i dodatku, link do okazji, kroki, oczekiwany wynik oraz to, co się stało. Zgłoszenia są publiczne. Zasłoń prywatne dane na zrzutach i zachowaj swoje kopie ustawień dla siebie.
+
+## Prywatność
+
+Dodatek odczytuje karty okazji na pepper.pl i www.pepper.pl. Przetwarza tytuły, ceny, nazwy sklepów i autorów w przeglądarce. Ustawienia i profile przechowuje lokalnie. Ręczne blokady i wyjątki mogą zawierać ID i tytuł oferty. Statystyki dotyczą bieżącej karty. Dodatek nie korzysta z analityki ani serwera autora.
+
+Eksport zapisuje ustawienia w pliku JSON. Dopiero po wybraniu „Wyślij” i potwierdzeniu bieżąca konfiguracja trafia do pamięci synchronizacji przeglądarki. Dostawca przeglądarki może przekazać kopię na inne urządzenia. Opcja „Usuń kopię” dotyczy synchronizacji. Lokalne reguły, profile i pliki JSON pozostają osobne.
+
+## Wsparcie projektu
+
+Wszystkie funkcje są bezpłatne. Jeśli chcesz wesprzeć rozwój, wybierz „Wesprzyj projekt” i „Wybierz kwotę”. Otworzy się formularz Stripe dla DEX7.NET. Wpłata jest dobrowolna, rzeczywista i jednorazowa. Dodatek nie przesyła do Stripe list filtrów ani nie odczytuje danych płatniczych. Obowiązuje [polityka prywatności Stripe](https://stripe.com/privacy).
+
