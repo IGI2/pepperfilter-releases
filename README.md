@@ -4,7 +4,7 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 ## Pobierz 2.1.6 Beta 1
 
-**[Pobierz paczkę Windows z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-Windows-2.1.6.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
+**[Pobierz Desktop · Firefox, Chrome i Edge z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-Desktop-2.1.6.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
 
 | Przeglądarka na komputerze | Osobny ZIP | Instalacja |
 | --- | --- | --- |
@@ -23,11 +23,13 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 </details>
 
-## Instalacja na Windows
+## Instalacja na komputerze
 
-1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. Opcjonalnie porównaj wynik polecenia PowerShell `Get-FileHash .\pepperfilter-Windows-2.1.6.zip` z [sumą SHA-256](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/SHA256SUMS.txt).
+**Desktop** to jeden ZIP z obiema wersjami rozszerzenia i instrukcją. Wystarczy wczytać dodatek do wybranej przeglądarki. Poniższe kroki opisują instalację w Windows. Wersji 2.1.6 nie testowaliśmy na macOS ani w Linuksie.
+
+1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.6.zip`. Oczekiwany wynik to `ac12c086d43844396ccc453212f093e38e03f48dac8f57bbed9386148db036f7`.
 2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
-3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.6`. W paczce Windows znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
+3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.6`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
 4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
 
 ### Firefox 142 lub nowszy
@@ -91,4 +93,5 @@ Eksport zapisuje ustawienia w pliku JSON. Dopiero po wybraniu „Wyślij” i po
 ## Wsparcie projektu
 
 Wszystkie funkcje są bezpłatne. Jeśli chcesz wesprzeć rozwój, wybierz „Wesprzyj projekt” i „Wybierz kwotę”. Otworzy się formularz Stripe dla DEX7.NET. Wpłata jest dobrowolna, rzeczywista i jednorazowa. Dodatek nie przesyła do Stripe list filtrów ani nie odczytuje danych płatniczych. Obowiązuje [polityka prywatności Stripe](https://stripe.com/privacy).
+
 
