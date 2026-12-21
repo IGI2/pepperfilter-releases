@@ -1,0 +1,206 @@
+--- a/src/common.js
++++ b/src/common.js
+@@ -17,4 +17,13 @@
+ const withoutDeal = (list, id) => rows(list).filter(row => dealId(row) !== id).join("\n");
+ const lines = (s) => rows(s).map(norm);
++// Match normalized phrases, but keep the first spelling when adding to the list.
++function titlePhrases(value = "") {
++  const phrases = new Map();
++  for (const part of value.split(/[,\r\n]/)) {
++    const key = norm(part);
++    if (key && !phrases.has(key)) phrases.set(key, part.trim());
++  }
++  return phrases;
++}
+ const textKeys = [
+   "stores",
+--- a/src/filter.js
++++ b/src/filter.js
+@@ -340,9 +340,11 @@
+     config = c;
+     rules = Object.fromEntries(
+-      ["keep", "stores", "titles", "users", "categories", "cities"].map((k) => [
++      ["stores", "users", "categories", "cities"].map((k) => [
+         k,
+         lines(c[k]),
+       ]),
+     );
++    rules.titles = [...titlePhrases(c.titles).keys()];
++    rules.keep = [...titlePhrases(c.keep).keys()];
+     skipped = new Set(rows(c.skipped).map(dealId));
+     restored = new Set(rows(c.restored).map(dealId));
+--- a/src/panel.html
++++ b/src/panel.html
+@@ -39,15 +39,20 @@
+         </div>
+         <form id="phrase">
+-          <label for="term" data-en="Hide deals with this title phrase"
+-            >Ukryj frazę w tytule</label
++          <label for="term" data-en="Hide deals with these title phrases"
++            >Ukryj okazje z tymi frazami w tytule</label
+           >
+           <div class="row">
+-            <input
++            <textarea
+               id="term"
+-              maxlength="160"
+-              placeholder="AirPods"
++              rows="2"
++              aria-describedby="termHint"
++              placeholder="TCL, Hisense"
+               autocomplete="off"
+-            /><button class="primary" data-en="Add">Dodaj</button>
+-          </div>
++            ></textarea>
++            <button type="submit" class="primary" data-en="Add">Dodaj</button>
++          </div>
++          <p id="termHint" data-en="Separate phrases with commas or line breaks.">
++            Oddziel frazy przecinkiem lub wpisz każdą w nowym wierszu.
++          </p>
+         </form>
+         <div id="toggles"></div>
+@@ -73,14 +78,13 @@
+           <h2 data-en="Block lists">Listy blokad</h2>
+           <p
+-            data-en="One entry per line. Letter case and Polish accents are ignored."
+-          >
+-            Każdy wpis zacznij w nowym wierszu. Wielkość liter i polskie znaki
+-            nie mają znaczenia.
++            data-en="Letter case and Polish accents are ignored."
++          >
++            Wielkość liter i polskie znaki nie mają znaczenia.
+           </p>
+           <div class="field">
+             <div>
+               <label for="stores" data-en="Stores">Sklepy</label>
+-              <p data-en="Part of a store name is enough.">
+-                Wystarczy część nazwy sklepu.
++              <p data-en="Enter one store per line. Part of the name is enough.">
++                Wpisz po jednym sklepie w wierszu. Wystarczy część nazwy.
+               </p>
+             </div>
+@@ -91,14 +95,15 @@
+             <div>
+               <label for="titles" data-en="Title phrases">Frazy w tytule</label>
+-              <p data-en="Hide titles containing any of these phrases.">
+-                Ukryj tytuły zawierające którykolwiek wpis.
++              <p id="titlesHint" data-en="Separate phrases with commas or line breaks. A match with any phrase hides the deal.">
++                Oddziel frazy przecinkiem lub wpisz każdą w nowym wierszu.
++                Wystarczy jedna z nich, żeby ukryć okazję.
+               </p>
+             </div>
+-            <textarea id="titles" placeholder="AirPods"></textarea>
++            <textarea id="titles" aria-describedby="titlesHint" placeholder="TCL, Hisense"></textarea>
+           </div>
+           <div class="field">
+             <div>
+               <label for="users" data-en="Authors">Autorzy</label>
+-              <p data-en="Enter the full username.">Wpisz pełny nick autora.</p>
++              <p data-en="Enter one full username per line.">Wpisz po jednym pełnym nicku w wierszu.</p>
+             </div>
+             <textarea id="users" placeholder="Jan123"></textarea>
+@@ -109,9 +114,10 @@
+                 >Wyjątki w tytule</label
+               >
+-              <p data-en="These phrases override all filters.">
+-                Te frazy mają pierwszeństwo przed każdą blokadą.
++              <p id="keepHint" data-en="Exceptions override all filters. Separate them with commas or line breaks.">
++                Wyjątki mają pierwszeństwo przed każdą blokadą.
++                Oddziel je przecinkiem lub wpisz każdy w nowym wierszu.
+               </p>
+             </div>
+-            <textarea id="keep" placeholder="Bravia 9"></textarea>
++            <textarea id="keep" aria-describedby="keepHint" placeholder="Bravia 9"></textarea>
+           </div>
+           <div id="manualList" hidden>
+@@ -133,5 +139,5 @@
+               >ID i tytuł · usuń wiersz, aby przywrócić</label
+             >
+-            <textarea id="skipped" placeholder="123456 AirPods"></textarea>
++            <textarea id="skipped" placeholder="123456 Telewizor TCL"></textarea>
+           </details>
+         </section>
+--- a/src/panel.js
++++ b/src/panel.js
+@@ -290,16 +290,23 @@
+     };
+   }
++  q("term").onkeydown = (event) => {
++    if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) {
++      event.preventDefault();
++      q("phrase").requestSubmit();
++    }
++  };
+   q("phrase").onsubmit = async (event) => {
+     event.preventDefault();
+-    const value = q("term").value.trim();
+-    if (!value) return q("term").focus();
+-    if (lines(q("titles").value).includes(norm(value))) {
+-      return status(tr("Fraza już jest na liście", "Already on the list"));
+-    }
++    const additions = titlePhrases(q("term").value);
++    if (!additions.size) return q("term").focus();
+     const previous = q("titles").value;
+-    q("titles").value = [previous.trim(), value].filter(Boolean).join("\n");
++    for (const key of titlePhrases(previous).keys()) additions.delete(key);
++    if (!additions.size) {
++      return status(tr("Wszystko jest już na liście", "Already on the list"));
++    }
++    q("titles").value = [previous.trim(), ...additions.values()].filter(Boolean).join("\n");
+     if (await save()) {
+       q("term").value = "";
+-      status(tr("Dodano frazę", "Phrase added"));
++      status(additions.size === 1 ? tr("Dodano frazę", "Phrase added") : tr("Dodano frazy", "Phrases added"));
+     } else q("titles").value = previous;
+   };
+--- a/src/panel.css
++++ b/src/panel.css
+@@ -239,4 +239,12 @@
+ #toggles {
+   margin-top: 16px;
++}
++#term {
++  min-height: 0;
++  line-height: 1.35;
++  resize: none;
++}
++#termHint {
++  margin-bottom: 0;
+ }
+ #toggles {
+--- a/test.cjs
++++ b/test.cjs
+@@ -74,4 +74,33 @@
+       ),
+     );
++  check("000000");
++  // Title separators must not affect stores, author names, IDs or RE2 syntax.
++  const submitTerms = async (value) => {
++    q("#term").value = value;
++    await q("#phrase").onsubmit(new p.Event("submit"));
++  };
++  await submitTerms(" , \n, ");
++  assert.equal(config, undefined);
++  await submitTerms(" ETUI,bravia 9, ,\r\n Etui\nBRAVIA   9,");
++  assert.equal(config.titles, "ETUI\nbravia 9");
++  assert.equal(q("#term").value, "");
++  check("011000");
++  await submitTerms("etui, Allegro, żółć, ZOLC");
++  assert.equal(config.titles, "ETUI\nbravia 9\nAllegro\nżółć");
++  check("011100");
++  const before = config;
++  await submitTerms("etui, allegro");
++  assert.equal(config, before);
++  q("#titles").value = " etui, bravia 9\nALLEGRO,, ";
++  q("#keep").value = "TCL, BRAviA 9\netui";
++  await q("#keep").oninput();
++  check("000100");
++  assert.equal(config.titles, " etui, bravia 9\nALLEGRO,, ");
++  await api.storage.local.set({config: {
++    titles: ", ,", stores: "Allegro,Amazon", users: "a,c",
++    skipped: "12345 TV, TCL", regex: "^ETU[I]{1,2}$"
++  }});
++  check("001000");
++  await api.storage.local.set({ config: {} });
+   check("000000");
+   q("select").value = "Allegro";
