@@ -1,5 +1,7 @@
 # <img src="logo.png" width="38" alt=""> pepperfilter
 
+> **Safari na macOS — wersja eksperymentalna.** Instalacja jest tymczasowa. Przed zamknięciem przeglądarki wyeksportuj ustawienia do JSON. [Wyniki testów przeglądarek i WebKit](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml)
+
 Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od konkretnych autorów lub ze słowami, których masz już dość. Kliknij papryczkę obok strzałek głosowania, żeby zacząć. Domyślnie wszystkie okazje pozostają widoczne.
 
 [Kod źródłowy i weryfikacja](#kod-źródłowy) · [Instalacja](#instalacja-na-komputerze)
