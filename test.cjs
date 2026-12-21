@@ -23,6 +23,7 @@ async function test(dir) {
     send;
   const api = {
     storage: {
+      sync: {},
       local: {
         get: async () => ({ config }),
         set: async (o) => {
@@ -43,7 +44,7 @@ async function test(dir) {
   };
   function make(html, js) {
     const w = new JSDOM(html, {
-      url: "https://www.pepper.pl/",
+      url: js === "panel.js" && dir.endsWith("safari") ? "safari-web-extension://local/panel.html" : "https://www.pepper.pl/",
       runScripts: "outside-only",
     }).window;
     w[dir.endsWith("firefox") ? "browser" : "chrome"] = api;
@@ -73,6 +74,49 @@ async function test(dir) {
         s,
       ),
     );
+  check("000000");
+  // Title separators must not affect stores, author names, IDs or RE2 syntax.
+  const submitTerms = async (value) => {
+    q("#term").value = value;
+    await q("#phrase").onsubmit(new p.Event("submit"));
+  };
+  await submitTerms(" , \n, ");
+  assert.equal(config, undefined);
+  await submitTerms(" ETUI,bravia 9, ,\r\n Etui\nBRAVIA   9,");
+  assert.equal(config.titles, "ETUI\nbravia 9");
+  assert.equal(q("#term").value, "");
+  check("011000");
+  await submitTerms("etui, Allegro, żółć, ZOLC");
+  assert.equal(config.titles, "ETUI\nbravia 9\nAllegro\nżółć");
+  check("011100");
+  const before = config;
+  await submitTerms("etui, allegro");
+  assert.equal(config, before);
+  q("#titles").value = " etui, bravia 9\nALLEGRO,, ";
+  q("#keep").value = "TCL, BRAviA 9\netui";
+  await q("#keep").oninput();
+  check("000000");
+  assert.equal(q("#sync").hidden, dir.endsWith("safari"));
+  assert.equal(q("#localOnlyNote").hidden, !dir.endsWith("safari"));
+  p.confirm = () => false;
+  await q("#split-titles").onclick();
+  assert.equal(config.titles, " etui, bravia 9\nALLEGRO,, ");
+  p.confirm = () => true;
+  await q("#split-titles").onclick();
+  check("010100");
+  await q("#split-keep").onclick();
+  check("000100");
+  q("#titles").value = "ETUI, Allegro\n1,5 l";
+  await q("#titles").oninput();
+  await submitTerms("1,5 l, Allegro, 3,5 mm");
+  assert.equal(config.titles, "ETUI, Allegro\n1,5 l\nAllegro\n3,5 mm");
+  check("000100");
+  await api.storage.local.set({config: {
+    titles: ", ,", stores: "Allegro,Amazon", users: "a,c",
+    skipped: "12345 TV, TCL", regex: "^ETU[I]{1,2}$"
+  }});
+  check("001000");
+  await api.storage.local.set({ config: {} });
   check("000000");
   q("select").value = "Allegro";
   q("select").onchange();
@@ -184,4 +228,5 @@ async function test(dir) {
 (async () => {
   await test("dist/firefox");
   await test("dist/chromium");
+  await test("dist/safari");
 })();

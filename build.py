@@ -17,7 +17,7 @@ def archive(path):
 
 archive(dist/'engine.js')
 subprocess.run(['node','bundle.cjs'],cwd=root,check=True)
-for target in ('firefox', 'chromium'):
+for target in ('firefox', 'chromium', 'safari'):
     dest = root/'dist'/(target + ('-intl' if international else ''))
     archive(dest)
     shutil.copytree(root/'src',dest,ignore=shutil.ignore_patterns('common.js'))
@@ -33,9 +33,13 @@ for target in ('firefox', 'chromium'):
         for file in ['panel.html','options.html']:
             f=dest/file
             f.write_text(f.read_text(encoding='utf8').replace('PEPPER.PL','INTERNATIONAL'),encoding='utf8')
-    if target=='chromium':
+    if target in ('chromium', 'safari'):
         data['background'] = {'service_worker': 'background.js'}
         del data['browser_specific_settings']
+    if target=='safari':
+        data['options_ui'].pop('open_in_tab', None)
+        data['host_permissions'] = data['content_scripts'][0]['matches']
+        shutil.copyfile(root/'LICENSE',dest/'PepperFilter-LICENSE.txt')
     manifest.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
     output = dest.parent/f"pepperfilter-{dest.name}-{data['version']}.zip"
     archive(output)
