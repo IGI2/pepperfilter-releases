@@ -38,7 +38,7 @@ Safari przechowuje profile i filtry lokalnie. [Funkcja storage.sync w Safari nie
 
 ## Jak odtworzyć paczkę
 
-Pobierz [źródła 2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-2.1.8-source.zip) i rozpakuj do pustego katalogu. Z Node.js 24, npm 11 i Pythonem 3 uruchom w nim `npm ci --ignore-scripts`, a następnie `python3 build.py`. Plik `dist/pepperfilter-safari-2.1.8.zip` ma sumę SHA-256 `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9` w środowisku referencyjnym.
+Pobierz [źródła 2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-2.1.8-source.zip) i wykonaj [instrukcję odtworzenia sum](../README.md#jak-odtworzyć-dokładne-sumy-wersji-218-beta-1). Plik `dist/pepperfilter-safari-2.1.8.zip` ma sumę SHA-256 `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9` w środowisku referencyjnym.
 
 ### Archiwalna instrukcja dla 2.1.7
 
