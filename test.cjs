@@ -285,6 +285,39 @@ async function test(dir) {
   sample.querySelector("a.link").outerHTML = '<span class="overflow--wrap-off">Zrealizuj na <span>Sklep ABC</span></span>';
   await testOne({stores:"sklep abc"}, true);
   await testOne({stores:"zrealizuj na"}, false);
+  // Match normalized titles, show the original rule in both versions of the stats.
+  const titleCard = tabs[1].document.querySelectorAll("article")[1];
+  const titleLink = titleCard.querySelector(".thread-title");
+  const title = "Żółte ETUI 1,5 l Samsung, Xiaomi <b>";
+  titleLink.textContent = title;
+  titleCard.id = "thread_987";
+  async function reasonFor(config) {
+    await set(config);
+    const stats = await api.tabs.sendMessage(1, "stats");
+    const deal = stats.hiddenDeals.find(d => d.id === "987");
+    if (deal) assert(stats.reasons.includes(deal.why + " — " + title));
+    return deal?.why;
+  }
+  const titles = "  Etui  \nzolte\n1,5 l";
+  assert.equal(await reasonFor({ titles }), "Fraza w tytule · „Etui”");
+  assert.equal(await reasonFor({ titles: "ŻÓŁTE\nETUI" }), "Fraza w tytule · „ŻÓŁTE”");
+  assert.equal(await reasonFor({ titles: "zolte" }), "Fraza w tytule · „zolte”");
+  assert.equal(await reasonFor({ titles: "1,5 l", language: "en" }), "Title phrase · “1,5 l”");
+  assert.equal(await reasonFor({ titles: "Samsung, Xiaomi" }), "Fraza w tytule · „Samsung, Xiaomi”");
+  assert.equal(await reasonFor({ titles, stores: "all" }), "Sklep · Allegro");
+  assert.equal(await reasonFor({ titles, users: "a" }), "Autor · a");
+  assert.equal(await reasonFor({ titles, keep: "żółte" }), undefined);
+  assert.equal(await reasonFor({ titles, restored: "987" }), undefined);
+  assert.equal(await reasonFor({ titles, pause: true }), undefined);
+  assert.equal(await reasonFor({ titles: "<b>" }), "Fraza w tytule · „<b>”");
+  const popup = make(read("panel.html"), "panel.js");
+  await wait(20);
+  const row = popup.document.querySelector("#reasons .dealRow");
+  assert.equal(row.querySelector("strong").textContent, "Fraza w tytule · „<b>”");
+  assert.equal(row.querySelector("b"), null);
+  await row.querySelector("button").onclick();
+  assert.equal(titleCard.style.display, "");
+  popup.close();
   console.log(dir, "PASS");
 }
 (async () => {

@@ -130,7 +130,7 @@
     if (why) {
       const reason = document.createElement("strong");
       reason.textContent = why;
-      text.prepend(reason);
+      text.append(reason);
     }
     li.append(text);
     if (!id) return li;
