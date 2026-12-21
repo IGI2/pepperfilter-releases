@@ -25,7 +25,11 @@ To instalacja tymczasowa. Możesz wypróbować dodatek bez Xcode i konta dewelop
 
 ## Filtry i kopie ustawień
 
-Kliknij papryczkę na pasku Safari i wybierz **Wszystkie ustawienia**. W **Listach blokad** wpisz każdą frazę w osobnym wierszu. W **Warunkach ofert** możesz m.in. ustawić przedział cenowy i ukryć oferty sponsorowane.
+W wersji 2.1.8 Beta 1 kliknij papryczkę na pasku Safari. W panelu możesz rozdzielać frazy przecinkami lub wpisywać je w osobnych wierszach. Po wpisaniu `TCL, Hisense, 1,5 l` i kliknięciu **Dodaj** powstaną trzy frazy — `TCL`, `Hisense` i `1,5 l`. Przecinek między cyframi pozostaje częścią liczby.
+
+Wybierz **Wszystkie ustawienia → Listy blokad**. Tutaj każdy wiersz to jedna fraza. Dzięki temu po imporcie starszej kopii `Samsung, Xiaomi` nadal oznacza jedną frazę. Jeśli chcesz blokować obie marki osobno, kliknij **Rozdziel po przecinkach** i potwierdź zmianę. Przycisk działa na całym polu. Osobno możesz rozdzielić wyjątki.
+
+W **Warunkach ofert** możesz ustawić przedział cenowy i ukryć oferty sponsorowane.
 
 <details>
 <summary>Zobacz warunki ofert w Safari</summary>
@@ -38,7 +42,7 @@ Safari przechowuje profile i filtry lokalnie. [Funkcja storage.sync w Safari nie
 
 ## Jak odtworzyć paczkę
 
-Pobierz [źródła 2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-2.1.8-source.zip) i wykonaj [instrukcję odtworzenia sum](../README.md#jak-odtworzyć-dokładne-sumy-wersji-218-beta-1). Plik `dist/pepperfilter-safari-2.1.8.zip` ma sumę SHA-256 `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9` w środowisku referencyjnym.
+Wykonaj [instrukcję budowania z repozytorium](../docs/rozwoj.md#budowanie-z-repozytorium). Skrypt [build.py](../build.py) tworzy ZIP dla Safari w katalogu `dist/`. Jeśli chcesz sprawdzić zgodność z publiczną betą, skorzystaj z [procedury dla wersji 2.1.8 Beta 1](../docs/rozwoj.md#jak-odtworzyć-dokładne-sumy-wersji-218-beta-1). Suma SHA-256 paczki `pepperfilter-safari-2.1.8.zip` wynosi `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9`.
 
 ### Archiwalna instrukcja dla 2.1.7
 
@@ -55,15 +59,57 @@ shasum -a 256 pepperfilter-safari-2.1.7.zip /tmp/pepperfilter-rebuilt.zip
 
 SHA-256 paczki Safari w repozytorium wynosi `7f387909207e860902f3c20c5be91fe4d0851e2c87e097d8da570d8ad5f2918d`. Jeśli biblioteki kompresji dają inne sumy, porównaj zawartość obu archiwów po rozpakowaniu.
 
-### Test w WebKit
+## Sprawdzone wersje
 
-Na macOS 15.4 lub nowszym z odpowiednim SDK uruchom w katalogu `safari` poniższe polecenia. Test ładuje ZIP w osobnej sesji WebKit, używa dwóch przykładowych ofert i sprawdza filtrowanie, statystyki, ustawienia, profile i pauzę. Nie zmienia ustawień Safari.
+| pepperfilter | macOS | Safari | Co sprawdzono w Safari |
+| --- | --- | --- | --- |
+| 2.1.7 | 27.3 | 27.3 | Instalacja tymczasowa, dostęp do Pepper.pl, ustawienia i menu przy ofertach na stronie głównej i w wynikach wyszukiwania. |
+| 2.1.8 Beta 1 | 27.3 | 27.3 | Aktualizacja lokalnie podpisanej aplikacji z 2.1.7, działanie po restarcie Safari, filtrowanie wyników wyszukiwania oraz eksport i import JSON. |
+
+W 2.1.8 Beta 1 wpisanie `TCL, Hisense, 1,5 l` w panelu utworzyło trzy frazy. Po imporcie kopii w formacie 2.1.7 fraza `Samsung, Xiaomi` i wyjątek `TCL, Hisense` pozostały pojedynczymi wpisami. Po przywróceniu kopii wartości wszystkich 21 pól zgadzały się z oryginałem.
+
+Testy WebKit obu wersji przeszły na Macu z Apple Silicon, macOS 27.3 (26C62) i Xcode 27.3. Wersja 15.4 to minimalna wersja macOS ustawiona przy kompilacji. Działanie na macOS 15.4 i na komputerach z procesorem Intel wymaga osobnego sprawdzenia.
+
+## Test w WebKit
+
+Na Macu z Xcode i SDK macOS 15.4 lub nowszym uruchom w katalogu `safari` poniższe polecenia. Test działa w osobnej sesji WebKit na lokalnych przykładach ofert. Symuluje wybór pliku i potwierdzenie importu. Nie zmienia ustawień Safari.
 
 ```sh
 swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library WebKitSmoke.swift -o /tmp/pepperfilter-webkit
-/tmp/pepperfilter-webkit ~/Downloads/pepperfilter-safari-2.1.8.zip
+/tmp/pepperfilter-webkit ../dist/pepperfilter-safari-2.1.8.zip
 ```
 
-### Wersja instalowana z aplikacją
+[Test](WebKitSmoke.swift) sprawdza uprawnienia rozszerzenia, panel, listę ukrytych ofert, licznik, doładowanie kolejnej oferty, pauzę i przywracanie profilu. Sprawdza też eksport i import JSON oraz zachowanie ustawień po anulowaniu importu lub wskazaniu błędnego pliku. Od 2.1.8 obejmuje również oba separatory fraz, liczby dziesiętne, powtórzenia i rozdzielanie wyjątków.
 
-Do instalacji na dłużej potrzebna jest podpisana aplikacja z rozszerzeniem. Po rozpakowaniu ZIP-a do folderu `pepperfilter-safari-2.1.8` możesz utworzyć projekt w Xcode za pomocą `xcrun safari-web-extension-packager ./pepperfilter-safari-2.1.8 --macos-only --copy-resources`. Wybierz własny zespół i certyfikat w **Signing & Capabilities** aplikacji i rozszerzenia. Uruchom aplikację i włącz rozszerzenie w Safari. Wyłącz wcześniej kopię tymczasową. [Instrukcja dystrybucji Apple](https://developer.apple.com/documentation/safariservices/distributing-your-safari-web-extension).
+## Testowa aplikacja macOS
+
+[Skrypt](build_macos.py) tworzy tymczasowy projekt Xcode z ZIP-a Safari, buduje aplikację i sprawdza wersję, podpis ad hoc oraz zgodność plików rozszerzenia z ZIP-em. Wymaga Pythona 3 i Xcode. Nie korzysta z certyfikatu dewelopera. Po zbudowaniu ZIP-a uruchom w katalogu `safari` poniższe polecenie.
+
+```sh
+python3 build_macos.py ../dist/pepperfilter-safari-2.1.8.zip /tmp/pepperfilter-test
+```
+
+Skrypt wykrywa narzędzie dostępne w Xcode (`safari-web-extension-packager` lub starsze `safari-web-extension-converter`).
+
+Wynik znajdziesz w `/tmp/pepperfilter-test/PepperFilter-macOS-test-2.1.8.zip`. Skrypt nie nadpisuje istniejącej paczki.
+
+[GitHub Actions](../.github/workflows/testy.yml) korzysta z tego samego ZIP-a Safari, który przechodzi test WebKit. W podsumowaniu znajdziesz wersje macOS, Safari i Xcode na maszynie testowej. Po udanym zbudowaniu aplikacji w sekcji **Artifacts** przez 7 dni dostępny jest osobny pakiet `pepperfilter-macos-test-<wersja>`. Zawiera ZIP z aplikacją i plik `SHA256SUMS.txt`. Po rozpakowaniu artefaktu sprawdzisz sumę poleceniem `shasum -a 256 -c SHA256SUMS.txt`.
+
+**Paczka macOS służy wyłącznie do testów.** Podpis ad hoc nie zapewnia stałej instalacji w Safari. Workflow nie publikuje aplikacji w wydaniach GitHub. Do dystrybucji poza Mac App Store potrzebne są podpis Developer ID Application i notaryzacja. [Instrukcja dystrybucji Apple](https://developer.apple.com/documentation/safariservices/distributing-your-safari-web-extension).
+
+## Lokalny projekt Xcode i podpis Apple Development
+
+Po [zbudowaniu rozszerzenia](../docs/rozwoj.md#budowanie-z-repozytorium) uruchom w głównym katalogu repozytorium poniższe polecenie. Wybierz własny, unikalny identyfikator aplikacji. Projekt powstanie poza repozytorium i będzie korzystał z plików w `dist/safari/`.
+
+```sh
+mkdir -p "$HOME/Developer"
+xcrun safari-web-extension-packager "$PWD/dist/safari" --project-location "$HOME/Developer" --app-name PepperFilter --macos-only --swift
+```
+
+Jeśli Xcode nie znajduje `safari-web-extension-packager`, w powyższym poleceniu użyj `safari-web-extension-converter`.
+
+1. W Xcode otwórz **Signing & Capabilities** kolejno dla aplikacji i rozszerzenia. Wybierz ten sam zespół w **Team** i sprawdź, czy oba komponenty używają podpisu **Apple Development**. Potrzebujesz własnej tożsamości deweloperskiej skonfigurowanej w Xcode.
+2. Wyeksportuj ustawienia poprzedniej kopii do JSON i wyłącz ją w Safari. W Xcode wybierz schemat **PepperFilter**, urządzenie **My Mac** i **Product → Run**.
+3. W **Safari → Settings → Extensions** włącz rozszerzenie i zezwól na działanie na Pepper.pl. Po ponownym uruchomieniu Safari sprawdź, czy dodatek pozostaje aktywny.
+
+Przy kolejnej aktualizacji uruchom ponownie `python3 build.py` i zbuduj aplikację w tym samym projekcie. Jeśli zmieniła się lista plików rozszerzenia, sprawdź też zasoby w Xcode. [Tworzenie projektu](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari) i [uruchamianie rozszerzenia](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) opisuje Apple.
