@@ -2,15 +2,15 @@
 
 Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od konkretnych autorów lub ze słowami, których masz już dość. Kliknij papryczkę obok strzałek głosowania, żeby zacząć. Domyślnie wszystkie okazje pozostają widoczne.
 
-## Pobierz 2.1.6 Beta 1
+## Pobierz 2.1.7 Beta 1
 
-**[Pobierz Desktop · Firefox, Chrome i Edge z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-Desktop-2.1.6.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
+**[Pobierz Desktop · Firefox, Chrome i Edge z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-Desktop-2.1.7.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
 
 | Przeglądarka na komputerze | Osobny ZIP | Instalacja |
 | --- | --- | --- |
-| Firefox 142+ | [Pobierz Firefox](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-firefox-2.1.6.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
-| Google Chrome | [Pobierz Chrome](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-chromium-2.1.6.zip) | [Tryb dewelopera](#google-chrome) |
-| Microsoft Edge | [Pobierz Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-chromium-2.1.6.zip) | [Tryb dewelopera](#microsoft-edge) |
+| Firefox 142+ | [Pobierz Firefox](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-firefox-2.1.7.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
+| Google Chrome | [Pobierz Chrome](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#google-chrome) |
+| Microsoft Edge | [Pobierz Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#microsoft-edge) |
 
 **Publiczna beta na komputery.** Instalacja i aktualizacje są ręczne. W Firefoksie po restarcie trzeba ponownie wczytać dodatek. Android i iOS pozostają poza zakresem tej wersji. To niezależny projekt, niezwiązany z Pepper.pl.
 
@@ -23,13 +23,17 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 </details>
 
+## Jak sprawdzić kod przed instalacją?
+
+Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS. Pełne repozytorium z testami i skryptami budowania jest prywatne.
+
 ## Instalacja na komputerze
 
-**Desktop** to jeden ZIP z obiema wersjami rozszerzenia i instrukcją. Wystarczy wczytać dodatek do wybranej przeglądarki. Poniższe kroki opisują instalację w Windows. Wersji 2.1.6 nie testowaliśmy na macOS ani w Linuksie.
+**Desktop** to jeden ZIP z obiema wersjami rozszerzenia i instrukcją. Wystarczy wczytać dodatek do wybranej przeglądarki. Poniższe kroki opisują instalację w Windows. Wersji 2.1.7 nie testowaliśmy na macOS ani w Linuksie.
 
-1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.6.zip`. Oczekiwany wynik to `ac12c086d43844396ccc453212f093e38e03f48dac8f57bbed9386148db036f7`.
+1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
 2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
-3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.6`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
+3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.7`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
 4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
 
 ### Firefox 142 lub nowszy
@@ -46,20 +50,20 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 1. Wpisz `chrome://extensions/`.
 2. W prawym górnym rogu włącz **Tryb dewelopera** (Developer mode).
 3. Kliknij **Załaduj rozpakowane** (Load unpacked). Wskaż **folder** `Chrome-Edge`, w którym bezpośrednio znajduje się `manifest.json`. Kliknij **Wybierz folder**.
-4. Sprawdź, czy karta pepperfilter pokazuje wersję 2.1.6 i włączony przełącznik. W menu puzzla kliknij pinezkę przy pepperfilter. Odśwież [Pepper.pl](https://www.pepper.pl/).
+4. Sprawdź, czy karta pepperfilter pokazuje wersję 2.1.7 i włączony przełącznik. W menu puzzla kliknij pinezkę przy pepperfilter. Odśwież [Pepper.pl](https://www.pepper.pl/).
 
 ### Microsoft Edge
 
 1. Wpisz `edge://extensions/`.
 2. Włącz **Tryb dewelopera** (Developer mode). Jeśli nie widzisz przełącznika, rozwiń menu po lewej.
 3. Kliknij **Załaduj rozpakowane** (Load unpacked). Zaznacz **folder** `Chrome-Edge` zawierający `manifest.json` i potwierdź wybór.
-4. Sprawdź, czy pepperfilter 2.1.6 jest włączony. W menu **Rozszerzenia** wybierz wyświetlanie pepperfilter na pasku narzędzi. Odśwież [Pepper.pl](https://www.pepper.pl/).
+4. Sprawdź, czy pepperfilter 2.1.7 jest włączony. W menu **Rozszerzenia** wybierz wyświetlanie pepperfilter na pasku narzędzi. Odśwież [Pepper.pl](https://www.pepper.pl/).
 
 W Chrome i Edge pozostaw rozpakowany folder w tej samej lokalizacji. Aktualizacje w tej wersji testowej instalujesz ręcznie. Aby wrócić do wcześniejszej wersji, wyłącz nową kopię i włącz poprzednią. W Firefoksie po restarcie wskaż manifest poprzedniej wersji. Jeśli potrzebujesz kopii ustawień, wybierz **Wszystkie ustawienia → Profile i kopie → Importuj JSON**.
 
 ## Co sprawdzić w kilka minut
 
-Najlepiej użyć osobnego profilu przeglądarki do testów. Jeśli pojawi się pytanie o dostęp do witryny, zezwól na działanie na Pepper.pl. **Nie wykonuj wpłaty w ramach testu.** Formularz Stripe obsługuje prawdziwe płatności.
+Najlepiej użyć osobnego profilu przeglądarki do testów. Jeśli pojawi się pytanie o dostęp do witryny, zezwól na działanie na Pepper.pl. **Nie wykonuj wpłaty w ramach testu.** Formularz BuyCoffee.to obsługuje prawdziwe płatności.
 
 | Próba | Oczekiwany wynik |
 | --- | --- |
@@ -92,6 +96,6 @@ Eksport zapisuje ustawienia w pliku JSON. Dopiero po wybraniu „Wyślij” i po
 
 ## Wsparcie projektu
 
-Wszystkie funkcje są bezpłatne. Jeśli chcesz wesprzeć rozwój, wybierz „Wesprzyj projekt” i „Wybierz kwotę”. Otworzy się formularz Stripe dla DEX7.NET. Wpłata jest dobrowolna, rzeczywista i jednorazowa. Dodatek nie przesyła do Stripe list filtrów ani nie odczytuje danych płatniczych. Obowiązuje [polityka prywatności Stripe](https://stripe.com/privacy).
+Wszystkie funkcje są bezpłatne. Jeśli pepperfilter ułatwia Ci szukanie okazji, możesz [postawić mi kawę ☕](https://buycoffee.to/pepperfilter). W panelu wybierz „Postaw mi kawę ☕”, a następnie „Wybierz kwotę”. Wsparcie jest dobrowolne. Dodatek nie przesyła do BuyCoffee.to list filtrów ani nie odczytuje danych płatniczych.
 
 
