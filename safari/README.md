@@ -42,7 +42,7 @@ Safari przechowuje profile i filtry lokalnie. [Funkcja storage.sync w Safari nie
 
 ## Jak odtworzyć paczkę
 
-Wykonaj [instrukcję budowania z repozytorium](../README.md#budowanie-z-repozytorium). Skrypt [build.py](../build.py) tworzy ZIP dla Safari w katalogu `dist/`. Jeśli chcesz sprawdzić zgodność z publiczną betą, skorzystaj z [procedury dla wersji 2.1.8 Beta 1](../README.md#jak-odtworzyć-dokładne-sumy-wersji-218-beta-1). Suma SHA-256 paczki `pepperfilter-safari-2.1.8.zip` wynosi `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9`.
+Wykonaj [instrukcję budowania z repozytorium](../docs/rozwoj.md#budowanie-z-repozytorium). Skrypt [build.py](../build.py) tworzy ZIP dla Safari w katalogu `dist/`. Jeśli chcesz sprawdzić zgodność z publiczną betą, skorzystaj z [procedury dla wersji 2.1.8 Beta 1](../docs/rozwoj.md#jak-odtworzyć-dokładne-sumy-wersji-218-beta-1). Suma SHA-256 paczki `pepperfilter-safari-2.1.8.zip` wynosi `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9`.
 
 ### Archiwalna instrukcja dla 2.1.7
 
@@ -89,6 +89,8 @@ swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library WebKitSmoke.swif
 python3 build_macos.py ../dist/pepperfilter-safari-2.1.8.zip /tmp/pepperfilter-test
 ```
 
+Skrypt wykrywa narzędzie dostępne w Xcode (`safari-web-extension-packager` lub starsze `safari-web-extension-converter`).
+
 Wynik znajdziesz w `/tmp/pepperfilter-test/PepperFilter-macOS-test-2.1.8.zip`. Skrypt nie nadpisuje istniejącej paczki.
 
 [GitHub Actions](../.github/workflows/testy.yml) korzysta z tego samego ZIP-a Safari, który przechodzi test WebKit. W podsumowaniu znajdziesz wersje macOS, Safari i Xcode na maszynie testowej. Po udanym zbudowaniu aplikacji w sekcji **Artifacts** przez 7 dni dostępny jest osobny pakiet `pepperfilter-macos-test-<wersja>`. Zawiera ZIP z aplikacją i plik `SHA256SUMS.txt`. Po rozpakowaniu artefaktu sprawdzisz sumę poleceniem `shasum -a 256 -c SHA256SUMS.txt`.
@@ -97,12 +99,14 @@ Wynik znajdziesz w `/tmp/pepperfilter-test/PepperFilter-macOS-test-2.1.8.zip`. S
 
 ## Lokalny projekt Xcode i podpis Apple Development
 
-Po [zbudowaniu rozszerzenia](../README.md#budowanie-z-repozytorium) uruchom w głównym katalogu repozytorium poniższe polecenie. Wybierz własny, unikalny identyfikator aplikacji. Projekt powstanie poza repozytorium i będzie korzystał z plików w `dist/safari/`.
+Po [zbudowaniu rozszerzenia](../docs/rozwoj.md#budowanie-z-repozytorium) uruchom w głównym katalogu repozytorium poniższe polecenie. Wybierz własny, unikalny identyfikator aplikacji. Projekt powstanie poza repozytorium i będzie korzystał z plików w `dist/safari/`.
 
 ```sh
 mkdir -p "$HOME/Developer"
 xcrun safari-web-extension-packager "$PWD/dist/safari" --project-location "$HOME/Developer" --app-name PepperFilter --macos-only --swift
 ```
+
+Jeśli Xcode nie znajduje `safari-web-extension-packager`, w powyższym poleceniu użyj `safari-web-extension-converter`.
 
 1. W Xcode otwórz **Signing & Capabilities** kolejno dla aplikacji i rozszerzenia. Wybierz ten sam zespół w **Team** i sprawdź, czy oba komponenty używają podpisu **Apple Development**. Potrzebujesz własnej tożsamości deweloperskiej skonfigurowanej w Xcode.
 2. Wyeksportuj ustawienia poprzedniej kopii do JSON i wyłącz ją w Safari. W Xcode wybierz schemat **PepperFilter**, urządzenie **My Mac** i **Product → Run**.
