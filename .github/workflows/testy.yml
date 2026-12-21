@@ -1,16 +1,11 @@
 name: Testy pepperfilter
 on:
-  release:
-    types: [published]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Tag wydania (puste = najnowsza opublikowana wersja, w tym beta)
-        required: false
-        type: string
+  pull_request:
+    branches: [main, beta]
   push:
-    branches: [main]
-    paths: ['safari/**', '.github/workflows/testy.yml']
+    branches: [main, beta]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -21,62 +16,51 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Pobierz wyłącznie źródła i sprawdź ich sumę
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      - name: Przygotuj źródła z bieżącego commitu
         run: |
           set -eu
-          if [[ -z "$TAG" ]]; then
-            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft == false)][0].tag_name')
-          fi
-          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
-          v=${TAG#v}
-          v=${v%%-*}
-          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
-          echo "VERSION=$v" >> "$GITHUB_ENV"
-          echo "Testy $TAG" >> "$GITHUB_STEP_SUMMARY"
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.digest, .name] | @tsv' > assets.tsv
-          src="pepperfilter-$v-source.zip"
-          gh release download "$TAG" -p "$src"
-          awk -v file="$src" '$2==file {sub(/^sha256:/,"",$1); print $1"  "$2}' assets.tsv | sha256sum -c
-          python3 -m zipfile -e "$src" project
+          version=$(node -p "require('./package.json').version")
+          [[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          test "$version" = "$(node -p "require('./src/manifest.json').version")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "$version • $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          mkdir project
+          git archive HEAD | tar -x -C project
       - name: Budowanie, testy logiki i walidacja Firefoksa
         working-directory: project
         run: |
           npm ci --ignore-scripts --no-audit
-          if [[ $RELEASE_TAG == v2.1.8-beta.1 ]]; then
-            # Reproduce the original relative path in esbuild's source comment.
-            # v217 is a directory name only. All dependencies come from this tag's lockfile.
-            mkdir -p ../repro/v217 ../repro/work/project
-            mv node_modules ../repro/v217/
-            cp -R . ../repro/work/project/
-            ln -s ../../v217/node_modules ../repro/work/project/node_modules
-            cd ../repro/work/project
+          if [[ $VERSION == 2.1.8 ]]; then
+            # Reproduce the esbuild path comment of 2.1.8 Beta 1.
+            mkdir -p "$GITHUB_WORKSPACE/../v217"
+            mv node_modules "$GITHUB_WORKSPACE/../v217/"
+            ln -s ../../v217/node_modules node_modules
           fi
           python3 build.py
           npm test
           npm run lint
-          if [[ $RELEASE_TAG == v2.1.8-beta.1 ]]; then cp -R dist "$GITHUB_WORKSPACE/project/"; fi
-      - name: Porównaj paczki z metadanymi wydania
+          cp "dist/pepperfilter-safari-$VERSION.zip" ../smoke.zip
+          cd dist
+          sha256sum *.zip | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Sprawdź zgodność z publiczną betą 2.1.8
+        if: env.VERSION == '2.1.8' && github.ref == 'refs/heads/main'
+        working-directory: project/dist
         run: |
-          set -eu
-          kinds=(firefox chromium)
-          if [[ $VERSION != 2.1.7 ]]; then kinds+=(safari); fi
-          for kind in "${kinds[@]}"; do
-            file="pepperfilter-$kind-$VERSION.zip"
-            awk -v file="$file" '$2==file {sub(/^sha256:/,"",$1); print $1"  project/dist/"$2}' assets.tsv | sha256sum -c
-          done
-          if [[ $VERSION == 2.1.7 ]]; then
-            python3 safari/build.py project/dist/pepperfilter-chromium-2.1.7.zip smoke.zip
-            cmp smoke.zip safari/pepperfilter-safari-2.1.7.zip
-          else
-            cp "project/dist/pepperfilter-safari-$VERSION.zip" smoke.zip
-          fi
+          sha256sum -c <<'SUMS'
+          6024d255b8dab6ca89db4b8f298f8a73bd21169108b58969c0c403d2eae4b455  pepperfilter-chromium-2.1.8.zip
+          829b2bf2b286c8bdbd185c66c6fedd61aed5ea71034967a7481a43b851634d70  pepperfilter-firefox-2.1.8.zip
+          d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9  pepperfilter-safari-2.1.8.zip
+          SUMS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pepperfilter-${{ env.VERSION }}
+          path: |
+            project/dist/*.zip
+            project/dist/SHA256SUMS.txt
+          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
           name: webkit
@@ -164,7 +148,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
       - uses: actions/download-artifact@v7
         with:
           name: webkit
