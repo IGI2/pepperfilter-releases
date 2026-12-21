@@ -1,4 +1,4 @@
-# Prywatność w pepperfilter 2.1.6
+# Prywatność w pepperfilter 2.1.7
 
 Dodatek odczytuje karty ofert na pepper.pl i www.pepper.pl. Przetwarza widoczne dane ofert, między innymi ich identyfikatory, ceny, tytuły, sklepy i nicki. Wariant international obejmuje dodatkowo www.mydealz.de, www.dealabs.com i www.hotukdeals.com. Dodatek nie prowadzi analityki i nie kontaktuje się z serwerem twórcy. Nie wymaga konta w serwisie z okazjami.
 
@@ -8,7 +8,7 @@ Eksport zapisuje bieżącą konfigurację w pliku JSON. Funkcja „Wyślij” po
 
 Aby usunąć dane, wyczyść pola, usuń profile i wybierz „Usuń kopię” w sekcji synchronizacji. Pobrane pliki usuń osobno.
 
-Wybranie „Wybierz kwotę” otworzy formularz płatności Stripe w nowej karcie. Operator przetwarza dane zgodnie ze swoją polityką prywatności. Dodatek nie przesyła mu list filtrów, nie pobiera danych płatniczych i nie sprawdza, czy dokonano wpłaty.
+Wybranie „Wybierz kwotę” otworzy profil pepperfilter na BuyCoffee.to w nowej karcie. Operator przetwarza dane zgodnie ze swoją polityką prywatności. Dodatek nie przesyła mu list filtrów, nie pobiera danych płatniczych i nie sprawdza, czy dokonano wpłaty.
 
 ## English
 
@@ -17,4 +17,4 @@ The extension reads deal cards on Pepper.pl. The international build also runs o
 Settings and saved profiles use local browser storage. Export creates a JSON copy of the active settings. Only an explicit, confirmed upload places the current settings, including lists and selected deal titles, in browser sync storage. The browser provider may sync that copy across devices on the same account. Clear the fields, delete profiles and use Delete copy to remove synced settings. Delete downloaded files separately.
 
 
-If enabled, choosing a contribution amount opens the payment provider in a new tab. Its own privacy policy applies. The extension sends no filter lists, collects no payment details and does not check payment status.
+If enabled, choosing a contribution amount opens BuyCoffee.to in a new tab. Its own privacy policy applies. The extension sends no filter lists, collects no payment details and does not check payment status.

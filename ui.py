@@ -14,10 +14,10 @@ for platform in ['firefox','chromium']:
  for name in ['panel','options']:
   t.goto((path/(name+'.html')).as_uri())
   t.locator('body').screenshot(path='pepperfilter'+('-options' if name=='options' else '')+'.png')
-  assert t.inner_text('#support').strip()=='Wesprzyj projekt'
+  assert t.inner_text('#support').strip()=='Postaw mi kawę ☕'
   t.click('#support')
-  assert 'jednorazową' in t.inner_text('#donate')
-  assert t.get_attribute('#pay','href')=='https://buy.stripe.com/bJeaEY06CaAx5ZG6HVbII00'
+  assert 'dobrowolne' in t.inner_text('#donate') and t.inner_text('#provider') == 'buycoffee.to'
+  assert t.get_attribute('#pay','href')=='https://buycoffee.to/pepperfilter'
   assert t.get_attribute('#pay','target')=='_blank'
   assert t.get_attribute('#pay','rel')=='noopener noreferrer'
   t.click('#back')
@@ -49,7 +49,7 @@ for platform in ['firefox','chromium']:
  assert t.text_content('#push')=='Upload'
  visit('advanced')
  t.fill('#regex','[');assert t.locator('#status').get_attribute('data-error')=='true'
- for url,enabled in [('https://buy.stripe.com/test_example',True),('https://buy.stripe.com.example.org/test',False),('',False)]:
+ for url,enabled in [('https://buy.stripe.com/test_example',True),('https://buy.stripe.com.example.org/test',False),('https://buycoffee.to.example.org/pepperfilter',False),('',False)]:
   script=(path/'panel.js').read_text()
   begin=script.index('const supportLink = ')
   end=script.index(';',begin)
