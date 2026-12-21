@@ -23,6 +23,7 @@ body {
   --bar: #34373f;
   margin: 0;
   width: 376px;
+  max-width: 100vw;
   background: var(--bg);
   color: var(--fg);
   font:
@@ -239,6 +240,14 @@ label {
 #toggles {
   margin-top: 16px;
 }
+#term {
+  min-height: 0;
+  line-height: 1.35;
+  resize: none;
+}
+#termHint {
+  margin-bottom: 0;
+}
 #toggles {
   border-top: 1px solid var(--line);
   padding-top: 10px;
@@ -438,6 +447,17 @@ dialog .row {
   }
   .field p {
     margin-bottom: 8px;
+  }
+}
+@media (max-width: 360px) {
+  header, .full header, main, footer {
+    padding-inline: 12px;
+  }
+  header small {
+    display: none;
+  }
+  .pairs {
+    grid-template-columns: 1fr;
   }
 }
 

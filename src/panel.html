@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="pl">
   <meta charset="utf-8" /><title>pepperfilter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="panel.css" />
   <body>
     <header>
       <img src="48.png" width="32" height="32" alt="" />
       <h1>pepper<span>filter</span></h1>
-      <small>2.1.7</small>
+      <small>2.1.8</small>
       <label id="switch"
         ><b id="state"></b
         ><input
@@ -38,17 +39,22 @@
           <select id="pick" hidden></select>
         </div>
         <form id="phrase">
-          <label for="term" data-en="Hide deals with this title phrase"
-            >Ukryj frazę w tytule</label
+          <label for="term" data-en="Hide deals with these title phrases"
+            >Ukryj okazje z tymi frazami w tytule</label
           >
           <div class="row">
-            <input
+            <textarea
               id="term"
-              maxlength="160"
-              placeholder="AirPods"
+              rows="2"
+              aria-describedby="termHint"
+              placeholder="TCL, Hisense"
               autocomplete="off"
-            /><button class="primary" data-en="Add">Dodaj</button>
+            ></textarea>
+            <button type="submit" class="primary" data-en="Add">Dodaj</button>
           </div>
+          <p id="termHint" data-en="Separate phrases with commas or line breaks.">
+            Oddziel frazy przecinkiem lub wpisz każdą w nowym wierszu.
+          </p>
         </form>
         <div id="toggles"></div>
         <div id="single"></div>
@@ -72,16 +78,15 @@
         <section id="lists">
           <h2 data-en="Block lists">Listy blokad</h2>
           <p
-            data-en="One entry per line. Letter case and Polish accents are ignored."
+            data-en="Letter case and Polish accents are ignored."
           >
-            Każdy wpis zacznij w nowym wierszu. Wielkość liter i polskie znaki
-            nie mają znaczenia.
+            Wielkość liter i polskie znaki nie mają znaczenia.
           </p>
           <div class="field">
             <div>
               <label for="stores" data-en="Stores">Sklepy</label>
-              <p data-en="Part of a store name is enough.">
-                Wystarczy część nazwy sklepu.
+              <p data-en="Enter one store per line. Part of the name is enough.">
+                Wpisz po jednym sklepie w wierszu. Wystarczy część nazwy.
               </p>
             </div>
             <textarea id="stores" placeholder="AliExpress"></textarea>
@@ -90,16 +95,15 @@
           <div class="field">
             <div>
               <label for="titles" data-en="Title phrases">Frazy w tytule</label>
-              <p data-en="Hide titles containing any of these phrases.">
-                Ukryj tytuły zawierające którykolwiek wpis.
-              </p>
+              <p id="titlesHint" data-en="Each line blocks one phrase.">Każda linia blokuje jedną frazę.</p>
+              <button type="button" id="split-titles" data-en="Split by commas">Rozdziel po przecinkach</button>
             </div>
-            <textarea id="titles" placeholder="AirPods"></textarea>
+            <textarea id="titles" aria-describedby="titlesHint" placeholder="TCL&#10;Hisense"></textarea>
           </div>
           <div class="field">
             <div>
               <label for="users" data-en="Authors">Autorzy</label>
-              <p data-en="Enter the full username.">Wpisz pełny nick autora.</p>
+              <p data-en="Enter one full username per line.">Wpisz po jednym pełnym nicku w wierszu.</p>
             </div>
             <textarea id="users" placeholder="Jan123"></textarea>
           </div>
@@ -108,11 +112,10 @@
               <label for="keep" data-en="Title exceptions"
                 >Wyjątki w tytule</label
               >
-              <p data-en="These phrases override all filters.">
-                Te frazy mają pierwszeństwo przed każdą blokadą.
-              </p>
+              <p id="keepHint" data-en="Each line overrides all filters.">Każda linia to wyjątek od wszystkich blokad.</p>
+              <button type="button" id="split-keep" data-en="Split by commas">Rozdziel po przecinkach</button>
             </div>
-            <textarea id="keep" placeholder="Bravia 9"></textarea>
+            <textarea id="keep" aria-describedby="keepHint" placeholder="Bravia 9"></textarea>
           </div>
           <div id="manualList" hidden>
             <h3 data-en="Manually hidden deals">Ręcznie ukryte okazje</h3>
@@ -132,7 +135,7 @@
               data-en="ID and title · remove a line to restore"
               >ID i tytuł · usuń wiersz, aby przywrócić</label
             >
-            <textarea id="skipped" placeholder="123456 AirPods"></textarea>
+            <textarea id="skipped" placeholder="123456 Telewizor TCL"></textarea>
           </details>
         </section>
         <section id="limits">
@@ -247,18 +250,25 @@
           <select id="profiles" aria-label="Profiles"></select>
           <button id="restore" data-en="Apply">Zastosuj</button>
           <button id="remove" data-en="Delete">Usuń</button>
-          <h3 data-en="Manual sync">Synchronizacja ręczna</h3>
-          <p
-            data-en="One configuration via your browser account. Upload replaces the remote copy. No automatic transfers."
-          >
-            Jedna konfiguracja przez konto przeglądarki. Wysłanie zastępuje
-            zdalną kopię. Bez automatycznej wysyłki.
-          </p>
-          <button id="push" data-en="Upload">Wyślij</button>
-          <button id="pull" data-en="Download">Pobierz</button>
-          <button id="clear" data-en="Delete copy">Usuń kopię</button>
+          <div id="sync">
+            <h3 data-en="Manual sync">Synchronizacja ręczna</h3>
+            <p
+              data-en="One configuration via your browser account. Upload replaces the remote copy. No automatic transfers."
+            >
+              Jedna konfiguracja przez konto przeglądarki. Wysłanie zastępuje
+              zdalną kopię. Bez automatycznej wysyłki.
+            </p>
+            <button id="push" data-en="Upload">Wyślij</button>
+            <button id="pull" data-en="Download">Pobierz</button>
+            <button id="clear" data-en="Delete copy">Usuń kopię</button>
+          </div>
 
           <h3 data-en="Settings file">Plik ustawień</h3>
+          <p id="localOnlyNote" hidden
+             data-en="Safari keeps settings on this device. To transfer them, export a JSON file and import it on the other device.">
+            Safari przechowuje ustawienia na tym urządzeniu. Aby je przenieść,
+            wyeksportuj plik JSON i zaimportuj go na drugim urządzeniu.
+          </p>
           <button id="backup" data-en="Export JSON">Eksportuj JSON</button>
           <button id="load" data-en="Import JSON">Importuj JSON</button>
           <input id="file" type="file" accept=".json" hidden />

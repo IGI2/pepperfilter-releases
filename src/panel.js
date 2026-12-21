@@ -2,6 +2,10 @@
 (async () => {
   const q = (id) => document.getElementById(id);
   const full = location.pathname.endsWith("/options.html");
+  // Safari exposes storage.sync but keeps it local to this device.
+  const canSync = location.protocol !== "safari-web-extension:" && !!api.storage.sync;
+  q("sync").hidden = !canSync;
+  q("localOnlyNote").hidden = canSync;
   document.body.classList.toggle("full", full);
   // Only a publisher-controlled checkout is permitted. Never use imported settings here.
   const supportLink = "https://buycoffee.to/pepperfilter";
@@ -69,9 +73,6 @@
     q("single").append(q("deals"));
   }
 
-  const tab = full
-    ? null
-    : (await api.tabs.query({ currentWindow: true, active: true }))[0];
   const tr = (pl, en) => (q("language").value === "en" ? en : pl);
   const status = (s, err = false) => {
     q("status").textContent = s;
@@ -169,6 +170,8 @@
     if (full) return;
     let d;
     try {
+      const [tab] = await api.tabs.query({ currentWindow: true, active: true });
+      if (!tab) return;
       d = await api.tabs.sendMessage(tab.id, "stats");
     } catch {
       return;
@@ -289,21 +292,56 @@
       select.selectedIndex = 0;
     };
   }
+  // Based on IGI2's PR #2. The persisted format remains one literal per line.
+  const separator = /(?<![0-9]),|,(?![0-9])/g;
+  function titlePhrases(value) {
+    const phrases = new Map();
+    for (const part of value.replace(separator, "\n").split(/[\r\n]/)) {
+      const key = norm(part);
+      if (key && !phrases.has(key)) phrases.set(key, part.trim());
+    }
+    return phrases;
+  }
+  for (const key of ["titles", "keep"]) {
+    q("split-" + key).onclick = async () => {
+      const field = q(key);
+      const before = field.value;
+      const after = before.replace(separator, "\n");
+      if (after === before) return status(tr("Brak separatorów", "No separators"));
+      if (!confirm(tr("Rozdzielić całą listę po przecinkach? Liczby dziesiętne pozostaną bez zmian.",
+                      "Split the entire list at commas? Decimal numbers will stay intact."))) return;
+      field.value = after;
+      if (!(await save())) field.value = before;
+    };
+  }
+  q("term").onkeydown = (event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) {
+      event.preventDefault();
+      q("phrase").requestSubmit();
+    }
+  };
   q("phrase").onsubmit = async (event) => {
     event.preventDefault();
-    const value = q("term").value.trim();
-    if (!value) return q("term").focus();
-    if (lines(q("titles").value).includes(norm(value))) {
-      return status(tr("Fraza już jest na liście", "Already on the list"));
-    }
+    const additions = titlePhrases(q("term").value);
+    if (!additions.size) return q("term").focus();
     const previous = q("titles").value;
-    q("titles").value = [previous.trim(), value].filter(Boolean).join("\n");
+    for (const key of lines(previous)) additions.delete(key);
+    if (!additions.size) {
+      return status(tr("Wszystko jest już na liście", "Already on the list"));
+    }
+    q("titles").value = [previous, ...additions.values()].filter(Boolean).join("\n");
     if (await save()) {
       q("term").value = "";
-      status(tr("Dodano frazę", "Phrase added"));
+      status(additions.size === 1 ? tr("Dodano frazę", "Phrase added") : tr("Dodano frazy", "Phrases added"));
     } else q("titles").value = previous;
   };
-  q("options").onclick = () => api.runtime.openOptionsPage();
+  q("options").onclick = async () => {
+    try {
+      await api.runtime.openOptionsPage();
+    } catch {
+      await api.tabs.create({ url: api.runtime.getURL("options.html") });
+    }
+  };
   function handle(fn) {
     return async () => {
       try {
@@ -311,8 +349,8 @@
       } catch {
         status(
           tr(
-            "Błąd. Sprawdź dane i dostęp do synchronizacji.",
-            "Check your data and sync access.",
+            "Błąd. Sprawdź dane i spróbuj ponownie.",
+            "Check your data and try again.",
           ),
           true,
         );
@@ -378,6 +416,7 @@
     await api.storage.local.set({ profiles: list });
     render(list);
   });
+  if (!canSync) return;
   q("push").onclick = handle(async () => {
     const remote = validate(read());
     if (new Blob([JSON.stringify(remote)]).size > 7900)
