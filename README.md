@@ -42,6 +42,23 @@ Każdy ZIP ze źródłami zawiera katalog `src`, testy, skrypty budowania, wersj
 
 Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
 
+### Jak odtworzyć dokładne sumy wersji 2.1.8 Beta 1
+
+W tej becie esbuild zapisał w komentarzu w `engine.js` ścieżkę do zależności. Zwykła instalacja npm daje ten sam kod z innym komentarzem. Aby odtworzyć ZIP-y bajt w bajt, w pustym folderze z pobranym archiwum źródeł wykonaj poniższe polecenia w Linuksie (Node.js 24, npm 11, Python 3.12). Nazwa folderu `v217` odtwarza ścieżkę. Wszystkie zależności pochodzą z pliku blokady 2.1.8.
+
+```bash
+mkdir -p v217 work/project
+python3 -m zipfile -e pepperfilter-2.1.8-source.zip work/project
+cd work/project
+npm ci --ignore-scripts
+mv node_modules ../../v217/
+ln -s ../../v217/node_modules node_modules
+python3 build.py
+npm test
+npm run lint
+sha256sum dist/*.zip
+```
+
 [Jak odtworzyć ZIP dla Safari](safari/README.md#jak-odtworzyć-paczkę) ze źródeł 2.1.8 Beta 1.
 
 ## Instalacja na komputerze
