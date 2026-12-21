@@ -1,0 +1,187 @@
+const { JSDOM } = require("jsdom"),
+  assert = require("node:assert/strict"),
+  fs = require("fs");
+const card = (title, shop, user, path = "/promocje/abc") =>
+  `<article class="thread"><a class="thread-title" href="${path}">${title}</a><a class="link text--b overflow--wrap-off">${shop}</a><span class="overflow--ellipsis size--all-xs">Dodane przez ${user}</span></article>`;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function test(dir) {
+  const read = (f) => fs.readFileSync(dir + "/" + f, "utf8");
+  const runtime = {
+    id: "local",
+    onMessage: {addListener(fn) { runtime.listener = fn; }},
+    openOptionsPage: async () => { runtime.opened = true; }
+  };
+  require("node:vm").runInNewContext(read("background.js"), {chrome: {runtime}});
+  const sender = {id: "local", tab: {}};
+  assert.equal(runtime.listener("stats", sender), undefined);
+  assert.equal(runtime.listener("pepperfilter:options", {id:"other",tab:{}}), undefined);
+  assert(!runtime.opened);
+  assert(await new Promise(resolve => runtime.listener("pepperfilter:options", sender, resolve)));
+  assert(runtime.opened);
+  let config,
+    listeners = [],
+    send;
+  const api = {
+    storage: {
+      local: {
+        get: async () => ({ config }),
+        set: async (o) => {
+          config = o.config;
+          listeners.forEach((l) =>
+            l({ config: { newValue: config } }, "local"),
+          );
+        },
+      },
+      onChanged: { addListener: (l) => listeners.push(l) },
+    },
+    tabs: {
+      query: async () => [{ id: 1 }],
+      sendMessage: async (id, m) =>
+        new Promise((resolve) => send(m, {}, resolve)),
+    },
+    runtime: { onMessage: { addListener: (l) => (send = l) } },
+  };
+  function make(html, js) {
+    const w = new JSDOM(html, {
+      url: "https://www.pepper.pl/",
+      runScripts: "outside-only",
+    }).window;
+    w[dir.endsWith("firefox") ? "browser" : "chrome"] = api;
+    w.eval(read("engine.js") + "\n" + read(js));
+    return w;
+  }
+  const tabs = [1, 2].map(() =>
+    make(
+      card("A", "Allegro", "a") +
+        card("Bravia 9", "Allegro", "a") +
+        card("ETUI", "B", "c") +
+        card("Allegro", "Amazon", "d") +
+        card("E", "B", "Żółć") +
+        card("etui", "B", "c", "/dyskusji/test"),
+      "filter.js",
+    ),
+  );
+  let p = make(read("panel.html"), "panel.js"),
+    q = (s) => p.document.querySelector(s);
+  await wait(30);
+  const check = (s) =>
+    tabs.forEach((w) =>
+      assert.equal(
+        [...w.document.querySelectorAll("article")]
+          .map((e) => Number(e.style.display === "none"))
+          .join(""),
+        s,
+      ),
+    );
+  check("000000");
+  q("select").value = "Allegro";
+  q("select").onchange();
+  q("#titles").value = "etui";
+  q("#keep").value = "bravia 9";
+  q("#users").value = "zolc";
+  await q("#users").oninput();
+  check("101010");
+  tabs.forEach((w) =>
+    w.document.body.insertAdjacentHTML("beforeend", card("X", "Allegro", "d")),
+  );
+  await wait(280);
+  check("1010101");
+  assert.match(q("#stats").textContent, /4 z 6/);
+  p = make(read("panel.html"), "panel.js");
+  await wait(20);
+  assert.equal(q("#users").value, "zolc");
+  const c = JSON.stringify(config);
+  q("#active").checked = false;
+  await q("#active").oninput();
+  check("0000000");
+  p.confirm = () => true;
+  Object.defineProperty(q("#file"), "files", {
+    value: [{ size: c.length, text: async () => c }],
+  });
+  await q("#file").onchange();
+  check("1010101");
+  for (const w of tabs) {
+    const a = w.document.querySelectorAll("article")[3];
+    a.id = "thread_123456";
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<span class="overflow--wrap-off">−10°</span>',
+    );
+  }
+  q("#minimum").value = "0";
+  await q("#minimum").oninput();
+  check("1011101");
+  q("#minimum").value = "-10";
+  await q("#minimum").oninput();
+  check("1010101");
+  await wait(300);
+  q("#deals").value = "123456";
+  q("#deals").onchange();
+  check("1011101");
+  await wait(300);
+  assert.match(q("#reasons").textContent, /Wybrana okazja/);
+  assert.equal(q("#reasons .dealRow button").textContent, "Przywróć");
+  await q("#reasons .dealRow button").onclick();
+  check("1010101");
+  assert.match(config.restored, /^123456 /);
+  assert.equal(config.skipped, "");
+  q("#titles").value += "\nAllegro";
+  await q("#titles").oninput();
+  check("1010101");
+  q("#restored").value = "";
+  q("#titles").value = "etui";
+  q("#skipped").value = "";
+  await q("#skipped").oninput();
+  check("1010101");
+
+  const sample = tabs[0].document.querySelectorAll("article")[3];
+  sample.insertAdjacentHTML(
+    "beforeend",
+    '<span class="thread-price">1 250,99 zł</span><span class="overflow--wrap-off">5 zł</span><span class="textBadge">-25%</span><a href="/grupa/rtv">Telewizory</a><span class="thread-local">Lokalnie Toruń</span>',
+  );
+  const set = async (c) => api.storage.local.set({ config: c });
+  const testOne = async (c, hidden) => {
+    await set(c);
+    assert.equal(sample.style.display === "none", hidden, JSON.stringify(c));
+  };
+  await testOne({ low: "1000", high: "1250.99", discount: "25" }, false);
+  await testOne({ high: "1250" }, true);
+  await testOne({ low: "1251" }, true);
+  await testOne({ discount: "26" }, true);
+  await testOne({ categories: "telewizor" }, true);
+  await testOne({ localOnly: true, cities: "Torun" }, false);
+  await testOne({ localOnly: true, cities: "Bydgoszcz" }, true);
+  await testOne({ logic: "allegro & !smart" }, true);
+  await testOne({ logic: "allegro & smart" }, false);
+  await testOne({ regex: "^ALL[Ee]gro$" }, true);
+  await testOne({ regex: "[invalid" }, false);
+  await testOne({ regex: "^All", keep: "ALLEGRO" }, false);
+  sample.dataset.sponsored = "true";
+  sample.dataset.expired = "true";
+  await testOne({ expired: true }, true);
+  await testOne({ sponsored: true }, true);
+  await testOne({ sponsored: true, pause: true }, false);
+  await testOne({ noButtons: true }, false);
+  assert(!sample.querySelector(".pepperfilter-actions"));
+  await set({});
+  const host = sample.querySelector(".thread-title + .pepperfilter-actions");
+  assert(host);
+  sample.insertAdjacentHTML("afterbegin", '<div class="threadListCard-header"><div class="vote-box"><button>↑</button></div></div>');
+  await wait(300);
+  assert.equal(sample.querySelector(".vote-box + .pepperfilter-actions"), host);
+  assert.equal(sample.querySelectorAll(".pepperfilter-actions").length, 1);
+  await testOne({ high: "1" }, true);
+  assert.equal(tabs[0].document.querySelector("article").style.display, "");
+  assert.equal(
+    tabs[0].document.querySelectorAll("article")[5].style.display,
+    "",
+  );
+  sample.querySelector("a.link").outerHTML = '<span class="overflow--wrap-off">Zrealizuj na <span>Sklep ABC</span></span>';
+  await testOne({stores:"sklep abc"}, true);
+  await testOne({stores:"zrealizuj na"}, false);
+  console.log(dir, "PASS");
+}
+(async () => {
+  await test("dist/firefox");
+  await test("dist/chromium");
+})();
