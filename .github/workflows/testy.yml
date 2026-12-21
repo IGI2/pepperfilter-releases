@@ -47,8 +47,12 @@ jobs:
           npm test
           npm run lint
           cp "dist/pepperfilter-safari-$VERSION.zip" ../smoke.zip
-          cd dist
-          sha256sum *.zip | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Przygotuj paczki Desktop i źródłową
+        if: env.VERSION != '2.1.8'
+        run: python3 package_release.py --dist project/dist
+      - name: Sumy kontrolne paczek
+        working-directory: project/dist
+        run: sha256sum *.zip | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Sprawdź zgodność z publiczną betą 2.1.8
         if: env.VERSION == '2.1.8' && github.ref == 'refs/heads/main'
         working-directory: project/dist
