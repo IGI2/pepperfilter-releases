@@ -37,6 +37,7 @@ jobs:
           [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
           v=${TAG#v}
           v=${v%%-*}
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "VERSION=$v" >> "$GITHUB_ENV"
           echo "Testy $TAG" >> "$GITHUB_STEP_SUMMARY"
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.digest, .name] | @tsv' > assets.tsv
@@ -48,13 +49,25 @@ jobs:
         working-directory: project
         run: |
           npm ci --ignore-scripts --no-audit
+          if [[ $RELEASE_TAG == v2.1.8-beta.1 ]]; then
+            # Reproduce the original relative path in esbuild's source comment.
+            # v217 is a directory name only. All dependencies come from this tag's lockfile.
+            mkdir -p ../repro/v217 ../repro/work/project
+            mv node_modules ../repro/v217/
+            cp -R . ../repro/work/project/
+            ln -s ../../v217/node_modules ../repro/work/project/node_modules
+            cd ../repro/work/project
+          fi
           python3 build.py
           npm test
           npm run lint
+          if [[ $RELEASE_TAG == v2.1.8-beta.1 ]]; then cp -R dist "$GITHUB_WORKSPACE/project/"; fi
       - name: Porównaj paczki z metadanymi wydania
         run: |
           set -eu
-          for kind in firefox chromium; do
+          kinds=(firefox chromium)
+          if [[ $VERSION != 2.1.7 ]]; then kinds+=(safari); fi
+          for kind in "${kinds[@]}"; do
             file="pepperfilter-$kind-$VERSION.zip"
             awk -v file="$file" '$2==file {sub(/^sha256:/,"",$1); print $1"  project/dist/"$2}' assets.tsv | sha256sum -c
           done
@@ -128,7 +141,7 @@ jobs:
         run: venv/bin/python smoke.py Chrome
   edge:
     needs: build
-    if: always() && !cancelled()
+    if: success()
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
@@ -144,7 +157,7 @@ jobs:
           python smoke.py Edge
   webkit:
     needs: build
-    if: always() && !cancelled()
+    if: success()
     runs-on: macos-15
     timeout-minutes: 10
     steps:
@@ -159,4 +172,3 @@ jobs:
         run: |
           swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library safari/WebKitSmoke.swift -o "$RUNNER_TEMP/webkit-test"
           "$RUNNER_TEMP/webkit-test" "$PWD/smoke.zip"
-
