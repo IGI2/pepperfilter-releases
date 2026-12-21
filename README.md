@@ -4,7 +4,7 @@
 
 Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od konkretnych autorów lub ze słowami, których masz już dość. Kliknij papryczkę obok strzałek głosowania, żeby zacząć. Domyślnie wszystkie okazje pozostają widoczne.
 
-**[Przeglądaj kod](src/)** · [Zmiany 2.1.7 → 2.1.8](https://github.com/erjot74/pepperfilter-releases/compare/source-v2.1.7-beta.1...source-v2.1.8-beta.1) · [Budowanie i testy](#kod-źródłowy) · [Instalacja](#instalacja-na-komputerze)
+**[Przeglądaj kod](src/)** · [Zmiany 2.1.7 → 2.1.8](https://github.com/erjot74/pepperfilter-releases/compare/317e88e92c46e9df2838e7329c9bb0509718b735...8882cbd14d172a75f2f05030ed9cee97f7bceeef) · [Budowanie i testy](#kod-źródłowy) · [Instalacja](#instalacja-na-komputerze)
 
 ## Pobierz 2.1.8 Beta 1
 
@@ -40,11 +40,11 @@ Gałąź [main](https://github.com/erjot74/pepperfilter-releases/tree/main) zawi
 
 | Wydanie | Kod w GitHubie | Porównanie |
 | --- | --- | --- |
-| [2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.8-beta.1) | [Źródła 2.1.8](https://github.com/erjot74/pepperfilter-releases/tree/source-v2.1.8-beta.1) | [Zmiany od 2.1.7](https://github.com/erjot74/pepperfilter-releases/compare/source-v2.1.7-beta.1...source-v2.1.8-beta.1) |
-| [2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.7-beta.1) | [Źródła 2.1.7](https://github.com/erjot74/pepperfilter-releases/tree/source-v2.1.7-beta.1) | [Zmiany od 2.1.6](https://github.com/erjot74/pepperfilter-releases/compare/source-v2.1.6-beta.1...source-v2.1.7-beta.1) |
-| [2.1.6 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.6-beta.1) | [Źródła 2.1.6](https://github.com/erjot74/pepperfilter-releases/tree/source-v2.1.6-beta.1) | Pierwsza publiczna beta |
+| [2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.8-beta.1) | [Źródła 2.1.8](https://github.com/erjot74/pepperfilter-releases/tree/8882cbd14d172a75f2f05030ed9cee97f7bceeef) | [Zmiany od 2.1.7](https://github.com/erjot74/pepperfilter-releases/compare/317e88e92c46e9df2838e7329c9bb0509718b735...8882cbd14d172a75f2f05030ed9cee97f7bceeef) |
+| [2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.7-beta.1) | [Źródła 2.1.7](https://github.com/erjot74/pepperfilter-releases/tree/317e88e92c46e9df2838e7329c9bb0509718b735) | [Zmiany od 2.1.6](https://github.com/erjot74/pepperfilter-releases/compare/7b00d3eb2d7a381ccf44f5885ebc611cf76d0d46...317e88e92c46e9df2838e7329c9bb0509718b735) |
+| [2.1.6 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.6-beta.1) | [Źródła 2.1.6](https://github.com/erjot74/pepperfilter-releases/tree/7b00d3eb2d7a381ccf44f5885ebc611cf76d0d46) | Pierwsza publiczna beta |
 
-W trzech pierwszych wydaniach kod był dołączony osobno jako ZIP. Ich oryginalne tagi `v…` zachowują dawny stan repozytorium. Do przeglądania kodu tych wersji użyj tagów `source-v…`. W katalogu `safari/` pozostały również archiwalne materiały z 2.1.7. Aktualną wersję dla Safari buduje [build.py](build.py) z tego samego katalogu `src/` co pozostałe wersje.
+W trzech pierwszych wydaniach kod był dołączony osobno jako ZIP. Ich oryginalne tagi `v…` zachowują dawny stan repozytorium. Linki w tabeli wskazują konkretne commity ze źródłami, więc pozostaną aktualne po zmianach w `main`. W katalogu `safari/` pozostały również archiwalne materiały z 2.1.7. Aktualną wersję dla Safari buduje [build.py](build.py) z tego samego katalogu `src/` co pozostałe wersje.
 
 ### Budowanie z repozytorium
 
@@ -71,8 +71,9 @@ W tej becie esbuild zapisał w komentarzu w `engine.js` ścieżkę do zależnoś
 
 ```bash
 mkdir -p v217 work
-git clone --branch source-v2.1.8-beta.1 --depth 1 https://github.com/erjot74/pepperfilter-releases.git work/project
+git clone https://github.com/erjot74/pepperfilter-releases.git work/project
 cd work/project
+git switch --detach 8882cbd14d172a75f2f05030ed9cee97f7bceeef
 npm ci --ignore-scripts
 mv node_modules ../../v217/
 ln -s ../../v217/node_modules node_modules
