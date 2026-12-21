@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Pobierz wyłącznie źródła i sprawdź ich sumę
@@ -64,7 +64,7 @@ jobs:
           else
             cp "project/dist/pepperfilter-safari-$VERSION.zip" smoke.zip
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: webkit
           path: smoke.zip
@@ -92,8 +92,16 @@ jobs:
           </script><script src="engine.js"></script><script src="filter.js"></script>
           """,encoding='utf-8')
           options = getattr(webdriver, name+'Options')()
-          options.add_argument('-headless' if name=='Firefox' else '--headless=new')
-          with getattr(webdriver,name)(options=options) as driver:
+          kwargs = {}
+          if name == 'Edge':
+              import shutil
+              from selenium.webdriver.edge.service import Service
+              options.binary_location = shutil.which('microsoft-edge') or '/opt/microsoft/msedge/msedge'
+              kwargs['service'] = Service(shutil.which('msedgedriver'), service_args=['--verbose'],log_output='edge.log')
+              options.add_argument('--disable-dev-shm-usage')
+          else:
+              options.add_argument('-headless' if name=='Firefox' else '--headless=new')
+          with getattr(webdriver,name)(options=options, **kwargs) as driver:
               driver.get(page.resolve().as_uri())
               print(name,driver.capabilities['browserVersion'])
               def check(hidden):
@@ -115,22 +123,25 @@ jobs:
         run: venv/bin/python smoke.py Chrome
       - name: Edge
         if: always() && hashFiles('smoke.py') != ''
-        run: venv/bin/python smoke.py Edge
+        run: |
+          microsoft-edge --version
+          msedgedriver --version
+          xvfb-run -a venv/bin/python smoke.py Edge || { tail -60 edge.log; exit 1; }
   webkit:
     needs: build
     if: always() && !cancelled()
     runs-on: macos-15
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           ref: main
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: webkit
       - name: Test WebKit na macOS
         run: |
-          swiftc -parse-as-library safari/WebKitSmoke.swift -o "$RUNNER_TEMP/webkit-test"
+          swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library safari/WebKitSmoke.swift -o "$RUNNER_TEMP/webkit-test"
           "$RUNNER_TEMP/webkit-test" "$PWD/smoke.zip"
 
