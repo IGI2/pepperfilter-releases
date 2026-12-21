@@ -1,0 +1,409 @@
+"use strict";
+(async () => {
+  const q = (id) => document.getElementById(id);
+  const full = location.pathname.endsWith("/options.html");
+  document.body.classList.toggle("full", full);
+  // Only a publisher-controlled checkout is permitted. Never use imported settings here.
+  const supportLink = "https://buy.stripe.com/bJeaEY06CaAx5ZG6HVbII00";
+  function configureSupport(value) {
+    if (!value) return;
+    let url;
+    try {
+      url = new URL(value);
+    } catch {
+      return;
+    }
+    const providers = [
+      "buy.stripe.com",
+      "paypal.me",
+      "www.paypal.me",
+      "buycoffee.to",
+      "ko-fi.com",
+    ];
+    if (
+      url.protocol !== "https:" ||
+      !providers.includes(url.hostname) ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.search ||
+      url.hash ||
+      !/^\/[A-Za-z0-9._-]+\/?$/.test(url.pathname)
+    )
+      return;
+    if (url.hostname === "buy.stripe.com" && url.pathname.startsWith("/test_")) {
+      const label = (element, pl, en) => {
+        element.textContent = pl;
+        element.dataset.en = en;
+      };
+      label(q("support"), "Wesprzyj projekt (test)", "Support the project (test)");
+      label(q("supportTitle"), "Wpłata testowa", "Test contribution");
+      label(
+        q("donate").querySelector("p"),
+        "Na stronie testowej Stripe możesz wpisać własną kwotę. Pieniądze nie zostaną pobrane. Używaj tylko danych testowych.",
+        "Choose an amount in the Stripe sandbox. No money will be charged. Use test data only.",
+      );
+      label(q("pay"), "Otwórz test Stripe", "Open Stripe test");
+    }
+    q("support").hidden = false;
+    q("pay").href = url.href;
+    q("provider").textContent = url.hostname;
+    q("support").onclick = () => q("donate").showModal();
+    q("back").onclick = () => q("donate").close();
+    q("pay").onclick = () => q("donate").close();
+  }
+  configureSupport(supportLink);
+  const links = [...document.querySelectorAll("nav button")];
+  function page(section) {
+    for (const link of links) {
+      const current = link.dataset.section === section;
+      link.setAttribute("aria-pressed", String(current));
+      q(link.dataset.section).hidden = !current;
+    }
+  }
+  for (const link of links) link.onclick = () => page(link.dataset.section);
+  page("lists");
+  if (!full) {
+    for (const id of ["expired", "sponsored"])
+      q("toggles").append(q(id).closest("label"));
+    q("single").append(q("deals"));
+  }
+
+  const tab = full
+    ? null
+    : (await api.tabs.query({ currentWindow: true, active: true }))[0];
+  const tr = (pl, en) => (q("language").value === "en" ? en : pl);
+  const status = (s, err = false) => {
+    q("status").textContent = s;
+    q("status").dataset.error = String(err);
+  };
+  const read = () =>
+    Object.fromEntries([
+      ...textKeys.map((k) => [k, q(k).value]),
+      ...flags.map((k) => [
+        k,
+        k === "pause" ? !q("active").checked : q(k).checked,
+      ]),
+      ["theme", q("theme").value],
+      ["language", q("language").value],
+    ]);
+  function appearance() {
+    document.documentElement.lang = q("language").value;
+    document.body.classList.toggle(
+      "dark",
+      q("theme").value === "dark" ||
+        (q("theme").value === "auto" &&
+          window.matchMedia?.("(prefers-color-scheme: dark)").matches),
+    );
+    for (const e of document.querySelectorAll("[data-en]")) {
+      e.dataset.pl ??= e.textContent;
+      e.textContent = tr(e.dataset.pl, e.dataset.en);
+    }
+    q("state").textContent = q("active").checked
+      ? tr("Włączone", "Enabled")
+      : tr("Pauza", "Paused");
+    q("stats").textContent = full
+      ? tr(
+          "Ustawienia wspólne dla wszystkich kart.",
+          "Settings apply to all tabs.",
+        )
+      : tr("Otwórz listę okazji", "Open a deal list");
+  }
+  function fill(c) {
+    for (const k of textKeys) q(k).value = c[k] || "";
+    for (const k of flags) if (k !== "pause") q(k).checked = !!c[k];
+    q("active").checked = !c.pause;
+    q("theme").value = c.theme || "auto";
+    q("language").value = c.language || "pl";
+    appearance();
+    lists();
+  }
+  function dealRow(id, label, why, revoke = false) {
+    const li = document.createElement("li");
+    li.className = "dealRow";
+    const text = document.createElement("div");
+    text.textContent = label || id;
+    if (why) {
+      const reason = document.createElement("strong");
+      reason.textContent = why;
+      text.prepend(reason);
+    }
+    li.append(text);
+    if (!id) return li;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = revoke ? tr("Cofnij wyjątek", "Revoke exception") : tr("Przywróć", "Restore");
+    button.setAttribute("aria-label", button.textContent + " · " + (label || id));
+    button.onclick = async () => {
+      button.disabled = true;
+      const hidden = q("skipped"), exceptions = q("restored");
+      const old = [hidden.value, exceptions.value];
+      exceptions.value = withoutDeal(exceptions.value, id);
+      if (!revoke) {
+        hidden.value = withoutDeal(hidden.value, id);
+        exceptions.value = [exceptions.value, (id + " " + label).trim()].filter(Boolean).join("\n");
+      }
+      if (!(await save())) {
+        [hidden.value, exceptions.value] = old;
+        button.disabled = false;
+        return;
+      }
+      li.remove();
+      status(revoke ? tr("Cofnięto wyjątek", "Exception revoked") : tr("Przywrócono okazję", "Deal restored"));
+    };
+    li.append(button);
+    return li;
+  }
+  function lists() {
+    if (!full) return;
+    for (const [prefix, key] of [["manual","skipped"],["exception","restored"]]) {
+      const entries = rows(q(key).value);
+      q(prefix + "List").hidden = !entries.length;
+      q(prefix + "Rows").replaceChildren(...entries.map(row => {
+        const id = dealId(row);
+        return dealRow(id, row.slice(id.length).trim(), "", key === "restored");
+      }));
+    }
+  }
+  async function stats() {
+    if (full) return;
+    let d;
+    try {
+      d = await api.tabs.sendMessage(tab.id, "stats");
+    } catch {
+      return;
+    }
+    if (!d) return;
+    q("stats").textContent =
+      tr(
+        "Ukryto " + d.hidden + " z " + d.count + " ofert. Sklepy: ",
+        "Hidden " + d.hidden + " of " + d.count + "  ·  Stores: ",
+      ) + d.stores.length;
+    q("pick").replaceChildren(
+      new Option(tr("Wybierz sklep…", "Choose a store…"), ""),
+    );
+    for (const s of d.stores) q("pick").add(new Option(s, s));
+    q("actions").hidden = q("pick").hidden = !d.stores.length;
+    q("ratio").hidden = !d.count;
+    q("ratio").max = d.count || 1;
+    q("ratio").value = d.hidden;
+    q("reasonBox").hidden = !d.reasons.length;
+    q("reasons").replaceChildren(
+      ...(d.hiddenDeals ? d.hiddenDeals.map(x => dealRow(x.id, x.label, x.why)) : d.reasons.map((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        return li;
+      })),
+    );
+    q("deals").replaceChildren(
+      new Option(
+        tr("Ukryj pojedynczą okazję…", "Hide an individual deal…"),
+        "",
+      ),
+    );
+    for (const x of d.deals) q("deals").add(new Option(x.label, x.id));
+    q("deals").hidden = !d.deals.length;
+  }
+  let timer;
+  async function save() {
+    const c = read();
+    let data;
+    try {
+      if (document.querySelector("input[type=number]:invalid")) throw Error();
+      data = validate(c);
+    } catch {
+      return status(
+        tr(
+          "Nie zapisano. Sprawdź progi i reguły RE2.",
+          "Not saved. Check limits and RE2 rules.",
+        ),
+        true,
+      );
+    }
+    q("state").textContent = c.pause
+      ? tr("Pauza", "Paused")
+      : tr("Włączone", "Enabled");
+    try {
+      await api.storage.local.set({ config: data });
+      lists();
+      status(tr("Zapisano", "Saved"));
+      clearTimeout(timer);
+      timer = setTimeout(stats, 200);
+      return true;
+    } catch {
+      status(tr("Błąd zapisu", "Save failed"), true);
+    }
+  }
+  fill((await api.storage.local.get("config")).config || {});
+  api.storage.onChanged.addListener((changes, area) => {
+    if (
+      area === "local" &&
+      changes.config &&
+      !document.hasFocus() &&
+      JSON.stringify(read()) !== JSON.stringify(changes.config.newValue)
+    ) {
+      fill(changes.config.newValue || {});
+      stats();
+    }
+  });
+  stats();
+  for (const k of [
+    ...textKeys,
+    ...flags.filter((k) => k !== "pause"),
+    "active",
+    "theme",
+    "language",
+  ]) {
+    q(k).oninput = () => {
+      if (k === "skipped") {
+        const ids = new Set(rows(q(k).value).map(dealId));
+        q("restored").value = rows(q("restored").value).filter(row => !ids.has(dealId(row))).join("\n");
+      }
+      if (k === "theme" || k === "language") appearance();
+      return save();
+    };
+  }
+  for (const [id, k] of [
+    ["deals", "skipped"],
+    ["pick", "stores"],
+  ]) {
+    const select = q(id);
+    select.onchange = () => {
+      const s = select.value,
+        box = q(k);
+      if (
+        s &&
+        !rows(box.value).some((x) =>
+          k === "stores" ? norm(x) === norm(s) : x.split(" ")[0] === s,
+        )
+      ) {
+        if (k === "skipped") q("restored").value = withoutDeal(q("restored").value, s);
+        box.value = [
+          box.value.trim(),
+          s + (k === "stores" ? "" : " " + select.selectedOptions[0].text),
+        ]
+          .filter(Boolean)
+          .join("\n");
+        save();
+      }
+      select.selectedIndex = 0;
+    };
+  }
+  q("phrase").onsubmit = async (event) => {
+    event.preventDefault();
+    const value = q("term").value.trim();
+    if (!value) return q("term").focus();
+    if (lines(q("titles").value).includes(norm(value))) {
+      return status(tr("Fraza już jest na liście", "Already on the list"));
+    }
+    const previous = q("titles").value;
+    q("titles").value = [previous.trim(), value].filter(Boolean).join("\n");
+    if (await save()) {
+      q("term").value = "";
+      status(tr("Dodano frazę", "Phrase added"));
+    } else q("titles").value = previous;
+  };
+  q("options").onclick = () => api.runtime.openOptionsPage();
+  function handle(fn) {
+    return async () => {
+      try {
+        await fn();
+      } catch {
+        status(
+          tr(
+            "Błąd. Sprawdź dane i dostęp do synchronizacji.",
+            "Check your data and sync access.",
+          ),
+          true,
+        );
+      }
+    };
+  }
+  async function replace(data) {
+    const c = validate(data);
+    if (
+      confirm(tr("Zastąpić bieżące ustawienia?", "Replace current settings?"))
+    ) {
+      fill(c);
+      await save();
+    }
+  }
+  q("backup").onclick = handle(() => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(validate(read()), null, 2)], {
+        type: "application/json",
+      }),
+    );
+    a.download = "pepperfilter.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  });
+  q("load").onclick = () => q("file").click();
+  q("file").onchange = handle(async () => {
+    const f = q("file").files[0];
+    q("file").value = "";
+    if (!f) return;
+    if (f.size > 1000000) throw Error();
+    await replace(JSON.parse(await f.text()));
+  });
+  const profiles = async () =>
+    (await api.storage.local.get("profiles")).profiles || [];
+  function render(list) {
+    q("profiles").replaceChildren(
+      ...list.map(({ name }, i) => new Option(name, String(i))),
+    );
+    q("restore").disabled = q("remove").disabled = !list.length;
+  }
+  render(await profiles());
+  q("snapshot").onclick = handle(async () => {
+    const name = q("name").value.trim(),
+      list = await profiles();
+    if (!name) return q("name").focus();
+    const i = list.findIndex((x) => x.name === name);
+    if (i >= 0 && !confirm(tr("Zastąpić profil?", "Replace profile?"))) return;
+    list[i < 0 ? list.length : i] = { name, data: validate(read()) };
+    await api.storage.local.set({ profiles: list });
+    render(list);
+    q("profiles").selectedIndex = i < 0 ? list.length - 1 : i;
+    status(tr("Zapisano profil", "Profile saved"));
+  });
+  q("restore").onclick = handle(async () =>
+    replace((await profiles())[q("profiles").selectedIndex].data),
+  );
+  q("remove").onclick = handle(async () => {
+    if (!confirm(tr("Usunąć profil?", "Delete profile?"))) return;
+    const list = await profiles();
+    list.splice(q("profiles").selectedIndex, 1);
+    await api.storage.local.set({ profiles: list });
+    render(list);
+  });
+  q("push").onclick = handle(async () => {
+    const remote = validate(read());
+    if (new Blob([JSON.stringify(remote)]).size > 7900)
+      return status(
+        tr("Użyj eksportu. Limit 7900 B.", "Use export. Limit 7900 B."),
+        true,
+      );
+    if (
+      !confirm(
+        tr(
+          "Wysłać ustawienia wraz z listami do synchronizacji przeglądarki i zastąpić kopię?",
+          "Send settings and lists to browser sync and overwrite the copy?",
+        ),
+      )
+    )
+      return;
+    await api.storage.sync.set({ remote });
+    status(tr("Zapisano w pamięci sync", "Saved to sync storage"));
+  });
+  q("pull").onclick = handle(async () =>
+    replace((await api.storage.sync.get("remote")).remote),
+  );
+  q("clear").onclick = handle(async () => {
+    if (confirm(tr("Usunąć kopię z synchronizacji?", "Delete synced copy?"))) {
+      await api.storage.sync.remove("remote");
+      status(tr("Usunięto kopię", "Copy deleted"));
+    }
+  });
+})();

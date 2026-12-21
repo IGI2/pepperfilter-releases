@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" /><title>pepperfilter</title>
+  <link rel="stylesheet" href="panel.css" />
+  <body>
+    <header>
+      <img src="48.png" width="32" height="32" alt="" />
+      <h1>pepper<span>filter</span></h1>
+      <small>2.1.6</small>
+      <label id="switch"
+        ><b id="state"></b
+        ><input
+          id="active"
+          type="checkbox"
+          role="switch"
+          checked
+          aria-label="pepperfilter" /><span></span
+      ></label>
+    </header>
+    <main>
+      <div id="quick">
+        <div id="stats" role="status"></div>
+        <progress
+          id="ratio"
+          hidden
+          max="1"
+          value="0"
+          aria-label="Hidden"
+        ></progress>
+        <details id="reasonBox" hidden>
+          <summary data-en="Show hidden deals">Pokaż ukryte okazje</summary>
+          <ul id="reasons"></ul>
+        </details>
+        <div id="actions" hidden>
+          <label for="pick" data-en="Block a store on this page"
+            >Zablokuj sklep z tej strony</label
+          >
+          <select id="pick" hidden></select>
+        </div>
+        <form id="phrase">
+          <label for="term" data-en="Hide deals with this title phrase"
+            >Ukryj frazę w tytule</label
+          >
+          <div class="row">
+            <input
+              id="term"
+              maxlength="160"
+              placeholder="AirPods"
+              autocomplete="off"
+            /><button class="primary" data-en="Add">Dodaj</button>
+          </div>
+        </form>
+        <div id="toggles"></div>
+        <div id="single"></div>
+      </div>
+      <nav>
+        <button data-section="lists" data-en="Block lists">Listy blokad</button>
+        <button data-section="limits" data-en="Deal criteria">
+          Warunki ofert
+        </button>
+        <button data-section="advanced" data-en="Title rules">
+          Reguły tytułu
+        </button>
+        <button data-section="preferences" data-en="Preferences">
+          Preferencje
+        </button>
+        <button data-section="profilesPage" data-en="Profiles and backup">
+          Profile i kopie
+        </button>
+      </nav>
+      <div class="pages">
+        <section id="lists">
+          <h2 data-en="Block lists">Listy blokad</h2>
+          <p
+            data-en="One entry per line. Letter case and Polish accents are ignored."
+          >
+            Każdy wpis zacznij w nowym wierszu. Wielkość liter i polskie znaki
+            nie mają znaczenia.
+          </p>
+          <div class="field">
+            <div>
+              <label for="stores" data-en="Stores">Sklepy</label>
+              <p data-en="Part of a store name is enough.">
+                Wystarczy część nazwy sklepu.
+              </p>
+            </div>
+            <textarea id="stores" placeholder="AliExpress"></textarea>
+          </div>
+
+          <div class="field">
+            <div>
+              <label for="titles" data-en="Title phrases">Frazy w tytule</label>
+              <p data-en="Hide titles containing any of these phrases.">
+                Ukryj tytuły zawierające którykolwiek wpis.
+              </p>
+            </div>
+            <textarea id="titles" placeholder="AirPods"></textarea>
+          </div>
+          <div class="field">
+            <div>
+              <label for="users" data-en="Authors">Autorzy</label>
+              <p data-en="Enter the full username.">Wpisz pełny nick autora.</p>
+            </div>
+            <textarea id="users" placeholder="Jan123"></textarea>
+          </div>
+          <div class="field">
+            <div>
+              <label for="keep" data-en="Title exceptions"
+                >Wyjątki w tytule</label
+              >
+              <p data-en="These phrases override all filters.">
+                Te frazy mają pierwszeństwo przed każdą blokadą.
+              </p>
+            </div>
+            <textarea id="keep" placeholder="Bravia 9"></textarea>
+          </div>
+          <div id="manualList" hidden>
+            <h3 data-en="Manually hidden deals">Ręcznie ukryte okazje</h3>
+            <ul id="manualRows"></ul>
+          </div>
+          <div id="exceptionList" hidden>
+            <h3 data-en="Restored deals">Przywrócone okazje</h3>
+            <p data-en="Filters skip these deals until you revoke the exception.">Filtry pomijają te okazje do czasu cofnięcia wyjątku.</p>
+            <ul id="exceptionRows"></ul>
+          </div>
+          <textarea hidden id="restored"></textarea>
+          <details id="extra">
+            <summary data-en="Individual deals">Edycja listy według ID</summary>
+            <select id="deals" aria-label="Deal" hidden></select>
+            <label
+              for="skipped"
+              data-en="ID and title · remove a line to restore"
+              >ID i tytuł · usuń wiersz, aby przywrócić</label
+            >
+            <textarea id="skipped" placeholder="123456 AirPods"></textarea>
+          </details>
+        </section>
+        <section id="limits">
+          <h2 data-en="Deal criteria">Warunki oferty</h2>
+          <div class="pairs">
+            <label
+              ><span data-en="Min. temperature °">Min. temperatura °</span
+              ><input id="minimum" type="number" step="any"
+            /></label>
+            <label
+              ><span data-en="Min. discount %">Min. rabat %</span
+              ><input id="discount" type="number" min="0" max="100" step="any"
+            /></label>
+            <label
+              ><span data-en="Min. price (PLN)">Cena od (zł)</span
+              ><input id="low" type="number" min="0" step="any"
+            /></label>
+            <label
+              ><span data-en="Max. price (PLN)">Cena do (zł)</span
+              ><input id="high" type="number" min="0" step="any"
+            /></label>
+          </div>
+          <p data-en="Missing values pass. Prices exclude delivery.">
+            Cena nie obejmuje dostawy. Gdy brakuje danych, pomijamy dany
+            warunek.
+          </p>
+          <label
+            ><input id="expired" type="checkbox" />
+            <span data-en="Hide expired deals">Ukryj zakończone</span></label
+          >
+          <label
+            ><input id="sponsored" type="checkbox" />
+            <span data-en="Hide sponsored deals"
+              >Ukryj sponsorowane</span
+            ></label
+          >
+          <label for="categories" data-en="Blocked categories · visible labels"
+            >Kategorie do ukrycia · widoczne etykiety</label
+          >
+          <textarea id="categories" placeholder="Gaming"></textarea>
+          <label
+            ><input id="localOnly" type="checkbox" />
+            <span data-en="Hide local deals except for these cities"
+              >Ukryj lokalne poza tymi miastami</span
+            ></label
+          >
+          <textarea
+            id="cities"
+            aria-label="Cities"
+            placeholder="Bydgoszcz"
+          ></textarea>
+        </section>
+        <section id="advanced">
+          <h2 data-en="Advanced filters">Zaawansowane</h2>
+          <label for="logic" data-en="Title rules · & means AND, ! means NOT"
+            >Tytuł · &amp; oznacza ORAZ, ! oznacza NIE</label
+          >
+          <textarea
+            id="logic"
+            placeholder="iphone &amp; etui &amp; !magsafe"
+          ></textarea>
+          <p data-en="Any matching line hides a deal.">
+            Wystarczy dopasowanie jednej linii.
+          </p>
+          <label
+            for="regex"
+            data-en="Regular expressions · RE2, one pattern per line"
+            >Wyrażenia regularne · RE2, jedno w wierszu</label
+          >
+          <textarea
+            id="regex"
+            spellcheck="false"
+            placeholder="\bRTX\s*40[67]0\b"
+          ></textarea>
+        </section>
+        <section id="preferences">
+          <h2 data-en="Preferences">Preferencje</h2>
+          <div class="pairs">
+            <label
+              >PL / EN<select id="language">
+                <option value="pl">Polski</option>
+                <option value="en">English</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Theme">Motyw</span
+              ><select id="theme">
+                <option value="auto" data-en="System">Systemowy</option>
+                <option value="light" data-en="Light">Jasny</option>
+                <option value="dark" data-en="Dark">Ciemny</option>
+              </select></label
+            >
+          </div>
+          <label
+            ><input id="noButtons" type="checkbox" />
+            <span data-en="Hide the menu on deal cards"
+              >Wyłącz menu przy ofertach</span
+            ></label
+          >
+        </section>
+        <section id="profilesPage">
+          <h2 data-en="Profiles and backup">Profile i kopie</h2>
+          <h3 data-en="Saved profiles">Zapisane profile</h3>
+          <input
+            id="name"
+            type="text"
+            maxlength="50"
+            aria-label="Profile"
+            placeholder="Weekend"
+          />
+          <button id="snapshot" data-en="Save copy">Zapisz kopię</button>
+          <select id="profiles" aria-label="Profiles"></select>
+          <button id="restore" data-en="Apply">Zastosuj</button>
+          <button id="remove" data-en="Delete">Usuń</button>
+          <h3 data-en="Manual sync">Synchronizacja ręczna</h3>
+          <p
+            data-en="One configuration via your browser account. Upload replaces the remote copy. No automatic transfers."
+          >
+            Jedna konfiguracja przez konto przeglądarki. Wysłanie zastępuje
+            zdalną kopię. Bez automatycznej wysyłki.
+          </p>
+          <button id="push" data-en="Upload">Wyślij</button>
+          <button id="pull" data-en="Download">Pobierz</button>
+          <button id="clear" data-en="Delete copy">Usuń kopię</button>
+
+          <h3 data-en="Settings file">Plik ustawień</h3>
+          <button id="backup" data-en="Export JSON">Eksportuj JSON</button>
+          <button id="load" data-en="Import JSON">Importuj JSON</button>
+          <input id="file" type="file" accept=".json" hidden />
+        </section>
+      </div>
+    </main>
+    <footer>
+      <button id="options" data-en="All settings">Wszystkie ustawienia</button>
+      <span role="status" id="status"></span>
+      <button id="support" hidden data-en="Support the project">
+        Wesprzyj projekt
+      </button>
+    </footer>
+    <dialog id="donate" aria-labelledby="supportTitle">
+      <h2 id="supportTitle" data-en="Support pepperfilter">
+        Wesprzyj pepperfilter
+      </h2>
+      <p
+        data-en="All features are free. You can support pepperfilter with a one-time payment. Choose the amount and confirm your payment on Stripe."
+      >
+        Wszystkie funkcje są bezpłatne. Możesz wesprzeć rozwój dodatku
+        jednorazową wpłatą. Kwotę wybierzesz i płatność zatwierdzisz na stronie Stripe.
+      </p>
+      <p id="provider"></p>
+      <div class="row">
+        <button id="back" data-en="Back">Wróć</button
+        ><a
+          id="pay"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="primary"
+          data-en="Choose amount"
+          >Wybierz kwotę</a
+        >
+      </div>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>

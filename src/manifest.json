@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "pepperfilter",
+  "description": "Ukrywaj okazje według sklepu, autora lub tytułu. Ustawiaj wyjątki na Pepper.pl.",
+  "version": "2.1.6",
+  "icons": {
+    "16": "16.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["storage"],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": {
+    "default_icon": { "16": "16.png", "32": "32.png", "48": "48.png" },
+    "default_title": "pepperfilter",
+    "default_popup": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.pepper.pl/*", "https://pepper.pl/*"],
+      "css": ["placement.css"],
+      "js": ["engine.js", "filter.js"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{621722ff-df39-4ab8-9d99-a38055d44f63}",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

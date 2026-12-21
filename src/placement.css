@@ -1,0 +1,21 @@
+/* Move the flexible spacer after the filter without modifying Pepper's DOM styles. */
+article .vote-box:has(+ .pepperfilter-actions) {
+  margin-inline-end: 0 !important;
+}
+article .vote-box + .pepperfilter-actions {
+  margin: 0 auto 0 8px;
+  min-width: 36px;
+  width: 158px;
+  flex: 0 1 158px;
+  container-type: inline-size;
+}
+article .threadListCard-header:has(> .vote-box + .pepperfilter-actions) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+@media (max-width: 600px) {
+  article .vote-box + .pepperfilter-actions {
+    width: 36px;
+    flex-basis: 36px;
+  }
+}
