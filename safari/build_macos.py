@@ -10,6 +10,15 @@ import tempfile
 import zipfile
 
 
+def packager():
+    for name in ("safari-web-extension-packager", "safari-web-extension-converter"):
+        probe = subprocess.run(["xcrun", "--find", name], capture_output=True, text=True)
+        if probe.returncode == 0:
+            print(f"Using {name}", flush=True)
+            return name
+    raise RuntimeError("The selected Xcode has no Safari web extension packager or converter")
+
+
 def build(archive, output):
     with tempfile.TemporaryDirectory() as work:
         root = Path(work).resolve()
@@ -31,7 +40,7 @@ def build(archive, output):
             raise FileExistsError(target)
 
         subprocess.run([
-            "xcrun", "safari-web-extension-packager", str(source),
+            "xcrun", packager(), str(source),
             "--project-location", str(root), "--app-name", "PepperFilter",
             "--bundle-identifier", "local.testing.PepperFilter",
             "--macos-only", "--swift", "--copy-resources", "--no-open", "--no-prompt",
