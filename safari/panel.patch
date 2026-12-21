@@ -1,0 +1,140 @@
+--- a/panel.html
++++ b/panel.html
+@@ -1,6 +1,7 @@
+ <!doctype html>
+ <html lang="pl">
+   <meta charset="utf-8" /><title>pepperfilter</title>
++  <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <link rel="stylesheet" href="panel.css" />
+   <body>
+     <header>
+@@ -247,18 +248,25 @@
+           <select id="profiles" aria-label="Profiles"></select>
+           <button id="restore" data-en="Apply">Zastosuj</button>
+           <button id="remove" data-en="Delete">Usuń</button>
+-          <h3 data-en="Manual sync">Synchronizacja ręczna</h3>
+-          <p
+-            data-en="One configuration via your browser account. Upload replaces the remote copy. No automatic transfers."
+-          >
+-            Jedna konfiguracja przez konto przeglądarki. Wysłanie zastępuje
+-            zdalną kopię. Bez automatycznej wysyłki.
+-          </p>
+-          <button id="push" data-en="Upload">Wyślij</button>
+-          <button id="pull" data-en="Download">Pobierz</button>
+-          <button id="clear" data-en="Delete copy">Usuń kopię</button>
++          <div id="sync">
++            <h3 data-en="Manual sync">Synchronizacja ręczna</h3>
++            <p
++              data-en="One configuration via your browser account. Upload replaces the remote copy. No automatic transfers."
++            >
++              Jedna konfiguracja przez konto przeglądarki. Wysłanie zastępuje
++              zdalną kopię. Bez automatycznej wysyłki.
++            </p>
++            <button id="push" data-en="Upload">Wyślij</button>
++            <button id="pull" data-en="Download">Pobierz</button>
++            <button id="clear" data-en="Delete copy">Usuń kopię</button>
++          </div>
+
+           <h3 data-en="Settings file">Plik ustawień</h3>
++          <p id="localOnlyNote" hidden
++             data-en="Safari keeps settings on this device. To transfer them, export a JSON file and import it on the other device.">
++            Safari przechowuje ustawienia na tym urządzeniu. Aby je przenieść,
++            wyeksportuj plik JSON i zaimportuj go na drugim urządzeniu.
++          </p>
+           <button id="backup" data-en="Export JSON">Eksportuj JSON</button>
+           <button id="load" data-en="Import JSON">Importuj JSON</button>
+           <input id="file" type="file" accept=".json" hidden />
+--- a/panel.js
++++ b/panel.js
+@@ -2,6 +2,10 @@
+ (async () => {
+   const q = (id) => document.getElementById(id);
+   const full = location.pathname.endsWith("/options.html");
++  // Safari exposes storage.sync but keeps it local to this device.
++  const canSync = location.protocol !== "safari-web-extension:" && !!api.storage.sync;
++  q("sync").hidden = !canSync;
++  q("localOnlyNote").hidden = canSync;
+   document.body.classList.toggle("full", full);
+   // Only a publisher-controlled checkout is permitted. Never use imported settings here.
+   const supportLink = "https://buycoffee.to/pepperfilter";
+@@ -69,9 +73,6 @@
+     q("single").append(q("deals"));
+   }
+
+-  const tab = full
+-    ? null
+-    : (await api.tabs.query({ currentWindow: true, active: true }))[0];
+   const tr = (pl, en) => (q("language").value === "en" ? en : pl);
+   const status = (s, err = false) => {
+     q("status").textContent = s;
+@@ -169,6 +170,8 @@
+     if (full) return;
+     let d;
+     try {
++      const [tab] = await api.tabs.query({ currentWindow: true, active: true });
++      if (!tab) return;
+       d = await api.tabs.sendMessage(tab.id, "stats");
+     } catch {
+       return;
+@@ -303,7 +306,13 @@
+       status(tr("Dodano frazę", "Phrase added"));
+     } else q("titles").value = previous;
+   };
+-  q("options").onclick = () => api.runtime.openOptionsPage();
++  q("options").onclick = async () => {
++    try {
++      await api.runtime.openOptionsPage();
++    } catch {
++      await api.tabs.create({ url: api.runtime.getURL("options.html") });
++    }
++  };
+   function handle(fn) {
+     return async () => {
+       try {
+@@ -311,8 +320,8 @@
+       } catch {
+         status(
+           tr(
+-            "Błąd. Sprawdź dane i dostęp do synchronizacji.",
+-            "Check your data and sync access.",
++            "Błąd. Sprawdź dane i spróbuj ponownie.",
++            "Check your data and try again.",
+           ),
+           true,
+         );
+@@ -378,6 +387,7 @@
+     await api.storage.local.set({ profiles: list });
+     render(list);
+   });
++  if (!canSync) return;
+   q("push").onclick = handle(async () => {
+     const remote = validate(read());
+     if (new Blob([JSON.stringify(remote)]).size > 7900)
+--- a/panel.css
++++ b/panel.css
+@@ -23,6 +23,7 @@
+   --bar: #34373f;
+   margin: 0;
+   width: 376px;
++  max-width: 100vw;
+   background: var(--bg);
+   color: var(--fg);
+   font:
+@@ -440,6 +441,17 @@
+     margin-bottom: 8px;
+   }
+ }
++@media (max-width: 360px) {
++  header, .full header, main, footer {
++    padding-inline: 12px;
++  }
++  header small {
++    display: none;
++  }
++  .pairs {
++    grid-template-columns: 1fr;
++  }
++}
+
+ .dealRow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+ .dealRow div { min-width:0; }

@@ -6,15 +6,16 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 ## Pobierz 2.1.7 Beta 1
 
-**[Pobierz Desktop · Firefox, Chrome i Edge z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-Desktop-2.1.7.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
+**[Pobierz pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-Desktop-2.1.7.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
 
-| Przeglądarka na komputerze | Osobny ZIP | Instalacja |
+| Przeglądarka | Rozszerzenie | Instalacja |
 | --- | --- | --- |
-| Firefox 142+ | [Pobierz Firefox](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-firefox-2.1.7.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
-| Google Chrome | [Pobierz Chrome](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#google-chrome) |
-| Microsoft Edge | [Pobierz Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#microsoft-edge) |
+| Firefox 142+ | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-firefox-2.1.7.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
+| Google Chrome | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#google-chrome) |
+| Microsoft Edge | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#microsoft-edge) |
+| Safari na Macu | [Pobierz ZIP](safari/pepperfilter-safari-2.1.7.zip?raw=1) | [Tymczasowa](safari/README.md) |
 
-**Publiczna beta na komputery.** Instalacja i aktualizacje są ręczne. W Firefoksie po restarcie trzeba ponownie wczytać dodatek. Android i iOS pozostają poza zakresem tej wersji. To niezależny projekt, niezwiązany z Pepper.pl.
+**Publiczna beta na komputery.** Instalacja i aktualizacje są ręczne. W Firefoksie i Safari po ponownym uruchomieniu przeglądarki trzeba wczytać dodatek jeszcze raz. Android i iOS pozostają poza zakresem tej wersji. To niezależny projekt, niezwiązany z Pepper.pl.
 
 <details>
 <summary>Zobacz panel i ustawienia na przykładowych danych</summary>
@@ -35,11 +36,15 @@ Każdy ZIP ze źródłami zawiera katalog `src`, testy, skrypty budowania, wersj
 
 Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
 
+[Jak odtworzyć ZIP dla Safari](safari/README.md#jak-odtworzyć-paczkę) z paczki Chromium 2.1.7 Beta 1.
+
 ## Instalacja na komputerze
 
-**Desktop** to jeden ZIP z obiema wersjami rozszerzenia i instrukcją. Wystarczy wczytać dodatek do wybranej przeglądarki. Poniższe kroki opisują instalację w Windows. Wersji 2.1.7 nie testowaliśmy na macOS ani w Linuksie.
+**Safari na Macu** ma [osobną instrukcję ze zrzutami ekranu](safari/README.md). Po włączeniu dodatku otwórz Pepper.pl, kliknij papryczkę na pasku Safari i wybierz **Always Allow on This Website**. Instalacja tymczasowa wygasa po zamknięciu Safari lub po 24 godzinach.
 
-1. Pobierz paczkę Desktop lub ZIP dla swojej przeglądarki z tabeli powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
+**Desktop** to jeden ZIP z wersjami dla Firefoksa, Chrome i Edge oraz instrukcją. Poniższe kroki dotyczą instalacji w Windows. Paczki Desktop 2.1.7 nie testowaliśmy na macOS ani w Linuksie.
+
+1. Pobierz pakiet Desktop lub osobny ZIP dla Firefoksa, Chrome albo Edge z tabeli powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code” z GitHuba. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
 2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
 3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.7`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
 4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
@@ -100,7 +105,7 @@ Po teście sprawdź w **Listach blokad**, które reguły chcesz zachować. „Co
 
 Dodatek odczytuje karty okazji na pepper.pl i www.pepper.pl. Przetwarza tytuły, ceny, nazwy sklepów i autorów w przeglądarce. Ustawienia i profile przechowuje lokalnie. Ręczne blokady i wyjątki mogą zawierać ID i tytuł oferty. Statystyki dotyczą bieżącej karty. Dodatek nie korzysta z analityki ani serwera autora.
 
-Eksport zapisuje ustawienia w pliku JSON. Dopiero po wybraniu „Wyślij” i potwierdzeniu bieżąca konfiguracja trafia do pamięci synchronizacji przeglądarki. Dostawca przeglądarki może przekazać kopię na inne urządzenia. Opcja „Usuń kopię” dotyczy synchronizacji. Lokalne reguły, profile i pliki JSON pozostają osobne.
+Eksport zapisuje ustawienia w pliku JSON. W Safari ustawienia pozostają na urządzeniu. Do ich przenoszenia użyj pliku JSON. W pozostałych przeglądarkach dopiero po wybraniu „Wyślij” i potwierdzeniu bieżąca konfiguracja trafia do pamięci synchronizacji przeglądarki. Dostawca przeglądarki może przekazać kopię na inne urządzenia. Opcja „Usuń kopię” dotyczy synchronizacji. Lokalne reguły, profile i pliki JSON pozostają osobne.
 
 ## Wsparcie projektu
 
