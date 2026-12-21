@@ -2,6 +2,8 @@
 
 Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od konkretnych autorów lub ze słowami, których masz już dość. Kliknij papryczkę obok strzałek głosowania, żeby zacząć. Domyślnie wszystkie okazje pozostają widoczne.
 
+[Kod źródłowy i weryfikacja](#kod-źródłowy) · [Instalacja](#instalacja-na-komputerze)
+
 ## Pobierz 2.1.7 Beta 1
 
 **[Pobierz Desktop · Firefox, Chrome i Edge z instrukcją](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-Desktop-2.1.7.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
@@ -23,15 +25,21 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 </details>
 
-## Jak sprawdzić kod przed instalacją?
+## Kod źródłowy
 
-Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS. Pełne repozytorium z testami i skryptami budowania jest prywatne.
+**[Źródła 2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-2.1.7-source.zip)** · [Źródła 2.1.6 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-2.1.6-source.zip)
+
+Każdy ZIP ze źródłami zawiera katalog `src`, testy, skrypty budowania, wersje zależności i licencję MIT. Instrukcję znajdziesz w README.md w środku archiwum. Możesz samodzielnie zbudować dodatek i porównać sumy SHA-256 z wartościami przy paczkach Firefox i Chromium w sekcji Assets.
+
+### Jak sprawdzić kod przed instalacją?
+
+Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
 
 ## Instalacja na komputerze
 
 **Desktop** to jeden ZIP z obiema wersjami rozszerzenia i instrukcją. Wystarczy wczytać dodatek do wybranej przeglądarki. Poniższe kroki opisują instalację w Windows. Wersji 2.1.7 nie testowaliśmy na macOS ani w Linuksie.
 
-1. Pobierz jeden ZIP z linków powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
+1. Pobierz paczkę Desktop lub ZIP dla swojej przeglądarki z tabeli powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code”, które zawierają dokumentację i grafiki. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
 2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
 3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.7`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
 4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
