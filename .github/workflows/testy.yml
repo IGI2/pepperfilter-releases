@@ -92,15 +92,12 @@ jobs:
           </script><script src="engine.js"></script><script src="filter.js"></script>
           """,encoding='utf-8')
           options = getattr(webdriver, name+'Options')()
+          options.add_argument('-headless' if name=='Firefox' else '--headless=new')
           kwargs = {}
           if name == 'Edge':
               import shutil
               from selenium.webdriver.edge.service import Service
-              options.binary_location = shutil.which('microsoft-edge') or '/opt/microsoft/msedge/msedge'
-              kwargs['service'] = Service(shutil.which('msedgedriver'), service_args=['--verbose'],log_output='edge.log')
-              options.add_argument('--disable-dev-shm-usage')
-          else:
-              options.add_argument('-headless' if name=='Firefox' else '--headless=new')
+              kwargs['service'] = Service(shutil.which('msedgedriver'))
           with getattr(webdriver,name)(options=options, **kwargs) as driver:
               driver.get(page.resolve().as_uri())
               print(name,driver.capabilities['browserVersion'])
@@ -116,17 +113,35 @@ jobs:
               driver.execute_script("updateFilter({config:{newValue:{titles:'phone',keep:'headphones'}}},'local')")
               check(False)
           PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: edge-fixture
+          path: |
+            smoke.py
+            project/dist/chromium/engine.js
+            project/dist/chromium/filter.js
+          retention-days: 2
       - name: Firefox
         run: venv/bin/python smoke.py Firefox
       - name: Chrome
         if: always() && hashFiles('smoke.py') != ''
         run: venv/bin/python smoke.py Chrome
-      - name: Edge
-        if: always() && hashFiles('smoke.py') != ''
+  edge:
+    needs: build
+    if: always() && !cancelled()
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: edge-fixture
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Microsoft Edge
         run: |
-          microsoft-edge --version
-          msedgedriver --version
-          xvfb-run -a venv/bin/python smoke.py Edge || { tail -60 edge.log; exit 1; }
+          python -m pip install selenium==4.32.0
+          python smoke.py Edge
   webkit:
     needs: build
     if: always() && !cancelled()
