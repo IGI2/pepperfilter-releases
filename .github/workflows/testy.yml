@@ -12,6 +12,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      version: ${{ steps.source.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -20,12 +22,14 @@ jobs:
         with:
           node-version: '24'
       - name: Przygotuj źródła z bieżącego commitu
+        id: source
         run: |
           set -eu
           version=$(node -p "require('./package.json').version")
           [[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           test "$version" = "$(node -p "require('./src/manifest.json').version")"
           echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "$version • $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           mkdir project
           git archive HEAD | tar -x -C project
@@ -43,8 +47,12 @@ jobs:
           npm test
           npm run lint
           cp "dist/pepperfilter-safari-$VERSION.zip" ../smoke.zip
-          cd dist
-          sha256sum *.zip | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Przygotuj paczki Desktop i źródłową
+        if: env.VERSION != '2.1.8'
+        run: python3 package_release.py --dist project/dist
+      - name: Sumy kontrolne paczek
+        working-directory: project/dist
+        run: sha256sum *.zip | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Sprawdź zgodność z publiczną betą 2.1.8
         if: env.VERSION == '2.1.8' && github.ref == 'refs/heads/main'
         working-directory: project/dist
@@ -142,7 +150,8 @@ jobs:
   webkit:
     needs: build
     if: success()
-    runs-on: macos-15
+    # Use the Intel pool for 2.1.9 while hosted arm64 capacity is limited.
+    runs-on: ${{ needs.build.outputs.version == '2.1.9' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -153,5 +162,23 @@ jobs:
           name: webkit
       - name: Test WebKit na macOS
         run: |
+          {
+            echo "### WebKit na macOS $(sw_vers -productVersion) ($(uname -m))"
+            echo "Safari $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist) na maszynie testowej, $(xcodebuild -version | head -1)"
+            echo "Test działa w osobnej sesji WebKit, bez instalowania rozszerzenia w Safari."
+          } >> "$GITHUB_STEP_SUMMARY"
           swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library safari/WebKitSmoke.swift -o "$RUNNER_TEMP/webkit-test"
           "$RUNNER_TEMP/webkit-test" "$PWD/smoke.zip"
+      - name: Zbuduj testową aplikację macOS bez certyfikatu
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python3 safari/build_macos.py smoke.zip macos
+          cd macos
+          shasum -a 256 "PepperFilter-macOS-test-$VERSION.zip" > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pepperfilter-macos-test-${{ needs.build.outputs.version }}
+          path: macos/
+          if-no-files-found: error
+          retention-days: 7

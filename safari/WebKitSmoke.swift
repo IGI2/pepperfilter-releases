@@ -49,6 +49,105 @@ struct WebKitSmoke {
     }
 
     @MainActor
+    static func checkHidden(_ page: WKWebView, _ ids: [Int]) async throws {
+        try await check(page, """
+            Array.from(document.querySelectorAll('article'))
+              .filter(card => getComputedStyle(card).display === 'none')
+              .map(card => card.id.slice(7)).join(',') === '\(ids.map(String.init).joined(separator: ","))'
+            """)
+    }
+
+    @MainActor
+    static func testBackup(_ settings: WKWebView, page: WKWebView, supportsMultiplePhrases: Bool) async throws {
+        // Exercise the extension's handlers in memory without a download or a file picker.
+        _ = try await settings.callAsyncJavaScript(#"""
+            const field = id => document.getElementById(id);
+            const assert = (ok, message) => { if (!ok) throw new Error(message); };
+            const original = (await browser.storage.local.get('config')).config;
+            const expected = multiple ? 'TCL\nHisense\n1,5 l' : 'TCL';
+            assert(original.titles === expected, 'Unexpected stored phrases');
+            const click = HTMLAnchorElement.prototype.click;
+            let fileURL;
+            try {
+                HTMLAnchorElement.prototype.click = function () {
+                    assert(this.download === 'pepperfilter.json', 'Wrong download name');
+                    fileURL = this.href;
+                };
+                await field('backup').onclick();
+            } finally {
+                HTMLAnchorElement.prototype.click = click;
+            }
+            assert(fileURL?.startsWith('blob:'), 'No JSON download');
+            const exported = await (await fetch(fileURL)).text();
+            assert(JSON.parse(exported).titles === original.titles, 'Missing exported phrases');
+
+            window.readBackup = async (json, accept) => {
+                const files = new DataTransfer();
+                files.items.add(new File([json], 'pepperfilter.json', {type: 'application/json'}));
+                field('file').files = files.files;
+                const confirm = window.confirm;
+                let prompted = false;
+                try {
+                    window.confirm = () => { prompted = true; return accept; };
+                    await field('file').onchange();
+                } finally {
+                    window.confirm = confirm;
+                }
+                assert(prompted === (accept !== null), 'Unexpected confirmation state');
+                const failed = field('status').dataset.error === 'true';
+                assert(failed === (accept === null), 'Unexpected JSON import result');
+                return (await browser.storage.local.get('config')).config;
+            };
+            window.exportedBackup = exported;
+            const legacy = JSON.stringify({
+                stores: '', users: '', titles: 'Samsung, Xiaomi\nTCL\nHisense\n1,5 l', keep: 'TCL, Hisense'
+            });
+            for (const [data, response] of [[legacy, false], ['{', null], ['{}', null]]) {
+                const current = await readBackup(data, response);
+                assert(current.titles === original.titles && field('titles').value === original.titles,
+                       'Cancelled or invalid import overwrote settings');
+            }
+            const imported = await readBackup(legacy, true);
+            for (const id of ['titles', 'keep']) {
+                assert(imported[id] === JSON.parse(legacy)[id] && field(id).value === imported[id],
+                       'Changed literal commas in ' + id);
+            }
+            """#, arguments: ["multiple": supportsMultiplePhrases], in: nil, contentWorld: .page)
+        // The literal "Samsung, Xiaomi" must not hide the single-brand offer.
+        try await checkHidden(page, [1001, 1002, 1003, 1006])
+        if supportsMultiplePhrases {
+            _ = try await settings.callAsyncJavaScript(#"""
+                const split = async (id, accept, expected) => {
+                    const confirm = window.confirm;
+                    let prompted = false;
+                    try {
+                        window.confirm = () => { prompted = true; return accept; };
+                        await document.getElementById('split-' + id).onclick();
+                    } finally {
+                        window.confirm = confirm;
+                    }
+                    const saved = (await browser.storage.local.get('config')).config[id];
+                    const phrases = saved.split('\n').map(line => line.trim()).join('\n');
+                    if (!prompted || phrases !== expected || document.getElementById(id).value !== saved)
+                        throw new Error('Incorrect split of ' + id);
+                };
+                await split('keep', false, 'TCL, Hisense');
+                await split('keep', true, 'TCL\nHisense');
+                await split('titles', true, 'Samsung\nXiaomi\nTCL\nHisense\n1,5 l');
+                """#, arguments: [:], in: nil, contentWorld: .page)
+            try await checkHidden(page, [1003, 1005, 1006])
+        }
+        _ = try await settings.callAsyncJavaScript(#"""
+            const restored = await readBackup(exportedBackup, true);
+            for (const [key, value] of Object.entries(JSON.parse(exportedBackup))) {
+                if (restored[key] !== value) throw new Error('Restore mismatch: ' + key);
+            }
+            """#, arguments: [:], in: nil, contentWorld: .page)
+        try await checkHidden(page, supportsMultiplePhrases ? [1001, 1002, 1003] : [1001])
+        print("JSON export, restore, cancelled and invalid imports, literal commas and exceptions passed")
+    }
+
+    @MainActor
     static func run() async throws {
         guard CommandLine.arguments.count == 2 else {
             print("Usage: pepperfilter-webkit <safari.zip>")
@@ -69,24 +168,41 @@ struct WebKitSmoke {
         defer { try? controller.unload(context) }
         try await context.loadBackgroundContent()
         precondition(ext.errors.isEmpty && !ext.hasPersistentBackgroundContent)
-        let url = URL(string: "https://www.pepper.pl/")!
+        let url = URL(string: "https://www.pepper.pl/search?q=telewizor")!
         precondition(context.hasInjectedContent(for: url))
+        precondition(context.hasInjectedContent(for: URL(string: "https://pepper.pl/")!))
         precondition(!context.hasInjectedContent(for: URL(string: "https://example.com/")!))
-        print("Manifest and background loaded")
+        let supportsMultiplePhrases = ext.version != "2.1.7"  // The archived release only accepts one phrase.
+        print("Manifest and background loaded for \(ext.version ?? "unknown")")
         let page = fixture.page
-        page.loadHTMLString("""
-            <!doctype html><article class="thread" id="thread_1001"><a class="thread-title" href="/promocje/test-1001">Headphones</a></article>
-            <article class="thread" id="thread_1002"><a class="thread-title" href="/promocje/test-1002">Speaker</a></article>
-            """, baseURL: url)
-        try await check(page, "document.querySelectorAll('.pepperfilter-actions').length === 2")
-        print("Deal controls injected")
+        let titles = ["Telewizor TCL", "Telewizor Hisense", "Woda 1,5 l", "Woda 5 l",
+                      "Telewizor Samsung", "Samsung, Xiaomi"]
+        let cards = titles.enumerated().map { index, title in
+            let id = 1001 + index
+            return """
+                <article class="thread" id="thread_\(id)"><a class="thread-title"
+                    href="/promocje/test-\(id)">\(title)</a></article>
+                """
+        }
+        page.loadHTMLString("<!doctype html>" + cards.joined(), baseURL: url)
+        try await check(page, "document.querySelectorAll('.pepperfilter-actions').length === 6")
         let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 376, height: 600), configuration: context.webViewConfiguration!)
         popup.load(URLRequest(url: context.baseURL.appendingPathComponent("panel.html")))
-        try await check(popup, "document.getElementById('stats').textContent.includes('0 z 2')")
-        _ = try await popup.evaluateJavaScript("document.getElementById('term').value = 'phone'; document.querySelector('#phrase button').click()")
-        try await check(page, "document.querySelector('#thread_1001').style.display === 'none' && document.querySelector('#thread_1002').style.display === ''")
-        try await check(popup, "document.getElementById('stats').textContent.includes('1 z 2')")
-        print("Popup, messaging and filters passed")
+        try await check(popup, "document.getElementById('stats').textContent.includes('0 z 6')")
+        func submit(_ value: String) async throws {
+            _ = try await popup.callAsyncJavaScript("""
+                document.getElementById('term').value = value;
+                document.querySelector('#phrase button').click();
+                """, arguments: ["value": value], in: nil, contentWorld: .page)
+            try await check(popup, "document.getElementById('term').value === ''")
+        }
+        try await submit(supportsMultiplePhrases ? "TCL, Hisense, 1,5 l" : "TCL")
+        try await checkHidden(page, supportsMultiplePhrases ? [1001, 1002, 1003] : [1001])
+        try await check(popup, "document.getElementById('stats').textContent.includes('\(supportsMultiplePhrases ? 3 : 1) z 6')")
+        if supportsMultiplePhrases {
+            try await check(popup, #"document.getElementById('titles').value === 'TCL\nHisense\n1,5 l'"#)
+            print("Panel stored exactly three phrases including 1,5 l")
+        }
         _ = try await popup.evaluateJavaScript("document.getElementById('options').click()")
         for _ in 0..<100 where fixture.settings == nil {
             try await Task.sleep(for: .milliseconds(50))
@@ -96,7 +212,13 @@ struct WebKitSmoke {
                 NSLocalizedDescriptionKey: "The toolbar did not open settings"
             ])
         }
-        try await check(settings, "document.getElementById('titles').value === 'phone' && document.getElementById('sync').hidden")
+        try await check(settings, "document.getElementById('file')?.onchange != null && document.getElementById('sync').hidden")
+        try await testBackup(settings, page: page, supportsMultiplePhrases: supportsMultiplePhrases)
+        if supportsMultiplePhrases {
+            try await submit("tcl, ,\n Samsung\nSAMSUNG,")
+            try await check(settings, #"document.getElementById('titles').value === 'TCL\nHisense\n1,5 l\nSamsung'"#)
+            try await checkHidden(page, [1001, 1002, 1003, 1005, 1006])
+        }
         for section in ["lists", "limits", "advanced", "preferences", "profilesPage"] {
             _ = try await settings.evaluateJavaScript("document.querySelector('[data-section=\(section)]').click()")
             try await check(settings, "!document.getElementById('\(section)').hidden && document.documentElement.scrollWidth <= innerWidth")
@@ -104,14 +226,35 @@ struct WebKitSmoke {
         _ = try await settings.evaluateJavaScript("document.getElementById('name').value = 'Test'; document.getElementById('snapshot').click()")
         try await check(settings, "document.getElementById('profiles').options[0]?.text === 'Test'")
         _ = try await settings.evaluateJavaScript("document.getElementById('active').click()")
-        try await check(page, "document.querySelector('#thread_1001').style.display === ''")
-        print("Settings, narrow layout, profiles, storage and pause passed")
+        try await checkHidden(page, [])
+        _ = try await settings.evaluateJavaScript("document.getElementById('active').click()")
+        try await checkHidden(page, supportsMultiplePhrases ? [1001, 1002, 1003, 1005, 1006] : [1001])
+        // The extra card arrives after the filters are active (infinite scroll).
+        _ = try await page.evaluateJavaScript("""
+            document.body.insertAdjacentHTML('beforeend',
+                '<article class="thread" id="thread_1007"><a class="thread-title" href="/promocje/test-1007">TCL Mini LED</a></article>')
+            """)
+        try await check(page, "document.getElementById('thread_1007')?.style.display === 'none'")
+        _ = try await settings.evaluateJavaScript("document.getElementById('active').click()")
+        try await checkHidden(page, [])
+        try await check(page, "document.querySelectorAll('article').length === 7 && !document.querySelector('.pepperfilter-actions')")
+        _ = try await settings.callAsyncJavaScript("""
+            const confirm = window.confirm;
+            try {
+                window.confirm = () => true;
+                await document.getElementById('restore').onclick();
+            } finally {
+                window.confirm = confirm;
+            }
+            """, arguments: [:], in: nil, contentWorld: .page)
+        try await checkHidden(page, supportsMultiplePhrases ? [1001, 1002, 1003, 1005, 1006, 1007] : [1001, 1007])
+        print("Settings, layout, pause, dynamic offers and profile restore passed")
     }
 
     static func main() async {
         do { try await run() }
         catch {
-            print(error.localizedDescription)
+            print(error as NSError)
             exit(1)
         }
     }

@@ -4,8 +4,70 @@ const { JSDOM } = require("jsdom"),
 const card = (title, shop, user, path = "/promocje/abc") =>
   `<article class="thread"><a class="thread-title" href="${path}">${title}</a><a class="link text--b overflow--wrap-off">${shop}</a><span class="overflow--ellipsis size--all-xs">Dodane przez ${user}</span></article>`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function testFailedImport(dir, read) {
+  const safari = dir.endsWith("safari");
+  const w = new JSDOM(read("options.html"), {
+    url: (safari ? "safari-web-extension" : "https") + "://local/options.html",
+    runScripts: "outside-only",
+  }).window;
+  const q = (id) => w.document.getElementById(id);
+  const original = { stores: "", users: "", keep: "", titles: "TCL" };
+  const backup = { ...original, titles: "Hisense", pause: true, language: "en", theme: "dark" };
+  let config = original, fail = true;
+  const titlesAtWrite = [];
+  w[dir.endsWith("firefox") ? "browser" : "chrome"] = {
+    storage: {
+      local: {
+        get: async () => ({ config, profiles: [{ name: "Test", data: backup }] }),
+        set: async (data) => {
+          titlesAtWrite.push(q("titles").value);
+          if (fail) throw Error("Storage unavailable");
+          config = data.config;
+        },
+      },
+      sync: { get: async () => ({ remote: backup }) },
+      onChanged: { addListener() {} },
+    },
+  };
+  await w.eval(read("engine.js") + "\n" + read("panel.js"));
+  const json = JSON.stringify(backup);
+  Object.defineProperty(q("file"), "files", {
+    value: [{ size: json.length, text: async () => json }],
+  });
+  w.confirm = () => true;
+  const imports = [q("file").onchange, q("restore").onclick];
+  if (!safari) imports.push(q("pull").onclick);
+  for (const apply of imports) {
+    await apply();
+    assert.equal(config, original);
+    assert.equal(q("titles").value, "TCL");
+    assert.deepEqual(titlesAtWrite.splice(0), ["TCL"]);
+    assert.equal(q("active").checked, true);
+    assert.equal(q("state").textContent, "Włączone");
+    assert.equal(w.document.documentElement.lang, "pl");
+    assert(!w.document.body.classList.contains("dark"));
+    assert.equal(q("status").textContent, "Błąd zapisu");
+  }
+  // A later autosave must not silently apply the rejected import.
+  fail = false;
+  q("expired").checked = true;
+  await q("expired").oninput();
+  assert.equal(config.expired, true);
+  assert.equal(config.titles, "TCL");
+  assert.equal(config.pause, false);
+  await q("file").onchange();
+  assert.equal(config.titles, "Hisense");
+  assert.equal(config.expired, false);
+  assert.equal(q("titles").value, "Hisense");
+  assert.equal(q("active").checked, false);
+  assert(w.document.body.classList.contains("dark"));
+  assert.equal(q("status").textContent, "Saved");
+  w.close();
+}
+
 async function test(dir) {
   const read = (f) => fs.readFileSync(dir + "/" + f, "utf8");
+  await testFailedImport(dir, read);
   const runtime = {
     id: "local",
     onMessage: {addListener(fn) { runtime.listener = fn; }},
