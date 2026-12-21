@@ -4,7 +4,7 @@
   const full = location.pathname.endsWith("/options.html");
   document.body.classList.toggle("full", full);
   // Only a publisher-controlled checkout is permitted. Never use imported settings here.
-  const supportLink = "https://buy.stripe.com/bJeaEY06CaAx5ZG6HVbII00";
+  const supportLink = "https://buycoffee.to/pepperfilter";
   function configureSupport(value) {
     if (!value) return;
     let url;
