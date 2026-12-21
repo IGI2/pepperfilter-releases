@@ -78,15 +78,15 @@
     q("status").textContent = s;
     q("status").dataset.error = String(err);
   };
-  const read = () =>
+  const read = (field = q) =>
     Object.fromEntries([
-      ...textKeys.map((k) => [k, q(k).value]),
+      ...textKeys.map((k) => [k, field(k).value]),
       ...flags.map((k) => [
         k,
-        k === "pause" ? !q("active").checked : q(k).checked,
+        k === "pause" ? !field("active").checked : field(k).checked,
       ]),
-      ["theme", q("theme").value],
-      ["language", q("language").value],
+      ["theme", field("theme").value],
+      ["language", field("language").value],
     ]);
   function appearance() {
     document.documentElement.lang = q("language").value;
@@ -110,12 +110,15 @@
         )
       : tr("Otwórz listę okazji", "Open a deal list");
   }
+  function setFields(c, field) {
+    for (const k of textKeys) field(k).value = c[k] || "";
+    for (const k of flags) if (k !== "pause") field(k).checked = !!c[k];
+    field("active").checked = !c.pause;
+    field("theme").value = c.theme || "auto";
+    field("language").value = c.language || "pl";
+  }
   function fill(c) {
-    for (const k of textKeys) q(k).value = c[k] || "";
-    for (const k of flags) if (k !== "pause") q(k).checked = !!c[k];
-    q("active").checked = !c.pause;
-    q("theme").value = c.theme || "auto";
-    q("language").value = c.language || "pl";
+    setFields(c, q);
     appearance();
     lists();
   }
@@ -207,12 +210,26 @@
     for (const x of d.deals) q("deals").add(new Option(x.label, x.id));
     q("deals").hidden = !d.deals.length;
   }
+  const fieldIds = [
+    ...textKeys,
+    ...flags.filter((k) => k !== "pause"),
+    "active",
+    "theme",
+    "language",
+  ];
   let timer;
-  async function save() {
-    const c = read();
+  async function save(imported) {
+    const form = imported ? document.createDocumentFragment() : document;
+    const field = (id) => form.getElementById(id);
+    if (imported) {
+      // Keep input defaults and constraints without exposing unsaved values to autosave.
+      for (const id of fieldIds) form.append(q(id).cloneNode(true));
+      setFields(imported, field);
+    }
+    const c = read(field);
     let data;
     try {
-      if (document.querySelector("input[type=number]:invalid")) throw Error();
+      if (form.querySelector("input[type=number]:invalid")) throw Error();
       data = validate(c);
     } catch {
       return status(
@@ -223,19 +240,22 @@
         true,
       );
     }
-    q("state").textContent = c.pause
-      ? tr("Pauza", "Paused")
-      : tr("Włączone", "Enabled");
+    if (!imported) {
+      q("state").textContent = c.pause
+        ? tr("Pauza", "Paused")
+        : tr("Włączone", "Enabled");
+    }
     try {
       await api.storage.local.set({ config: data });
-      lists();
-      status(tr("Zapisano", "Saved"));
-      clearTimeout(timer);
-      timer = setTimeout(stats, 200);
-      return true;
     } catch {
-      status(tr("Błąd zapisu", "Save failed"), true);
+      return status(tr("Błąd zapisu", "Save failed"), true);
     }
+    if (imported) fill(data);
+    else lists();
+    status(tr("Zapisano", "Saved"));
+    clearTimeout(timer);
+    timer = setTimeout(stats, 200);
+    return true;
   }
   fill((await api.storage.local.get("config")).config || {});
   api.storage.onChanged.addListener((changes, area) => {
@@ -250,13 +270,7 @@
     }
   });
   stats();
-  for (const k of [
-    ...textKeys,
-    ...flags.filter((k) => k !== "pause"),
-    "active",
-    "theme",
-    "language",
-  ]) {
+  for (const k of fieldIds) {
     q(k).oninput = () => {
       if (k === "skipped") {
         const ids = new Set(rows(q(k).value).map(dealId));
@@ -362,8 +376,7 @@
     if (
       confirm(tr("Zastąpić bieżące ustawienia?", "Replace current settings?"))
     ) {
-      fill(c);
-      await save();
+      await save(c);
     }
   }
   q("backup").onclick = handle(() => {
