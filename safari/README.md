@@ -95,4 +95,17 @@ Wynik znajdziesz w `/tmp/pepperfilter-test/PepperFilter-macOS-test-2.1.8.zip`. S
 
 **Paczka macOS służy wyłącznie do testów.** Podpis ad hoc nie zapewnia stałej instalacji w Safari. Workflow nie publikuje aplikacji w wydaniach GitHub. Do dystrybucji poza Mac App Store potrzebne są podpis Developer ID Application i notaryzacja. [Instrukcja dystrybucji Apple](https://developer.apple.com/documentation/safariservices/distributing-your-safari-web-extension).
 
-Jeśli chcesz zachować projekt do pracy w Xcode, rozpakuj ZIP Safari i uruchom `xcrun safari-web-extension-packager ./pepperfilter-safari-2.1.8 --macos-only --copy-resources` w katalogu zawierającym rozpakowany folder.
+## Lokalny projekt Xcode i podpis Apple Development
+
+Po [zbudowaniu rozszerzenia](../README.md#budowanie-z-repozytorium) uruchom w głównym katalogu repozytorium poniższe polecenie. Wybierz własny, unikalny identyfikator aplikacji. Projekt powstanie poza repozytorium i będzie korzystał z plików w `dist/safari/`.
+
+```sh
+mkdir -p "$HOME/Developer"
+xcrun safari-web-extension-packager "$PWD/dist/safari" --project-location "$HOME/Developer" --app-name PepperFilter --macos-only --swift
+```
+
+1. W Xcode otwórz **Signing & Capabilities** kolejno dla aplikacji i rozszerzenia. Wybierz ten sam zespół w **Team** i sprawdź, czy oba komponenty używają podpisu **Apple Development**. Potrzebujesz własnej tożsamości deweloperskiej skonfigurowanej w Xcode.
+2. Wyeksportuj ustawienia poprzedniej kopii do JSON i wyłącz ją w Safari. W Xcode wybierz schemat **PepperFilter**, urządzenie **My Mac** i **Product → Run**.
+3. W **Safari → Settings → Extensions** włącz rozszerzenie i zezwól na działanie na Pepper.pl. Po ponownym uruchomieniu Safari sprawdź, czy dodatek pozostaje aktywny.
+
+Przy kolejnej aktualizacji uruchom ponownie `python3 build.py` i zbuduj aplikację w tym samym projekcie. Jeśli zmieniła się lista plików rozszerzenia, sprawdź też zasoby w Xcode. [Tworzenie projektu](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari) i [uruchamianie rozszerzenia](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) opisuje Apple.
