@@ -1,6 +1,6 @@
 # pepperfilter w Safari na Macu
 
-**[Pobierz pepperfilter 2.1.7 Beta 1 dla Safari](pepperfilter-safari-2.1.7.zip?raw=1)** · [Wróć do instrukcji głównej](../README.md)
+**[Pobierz pepperfilter 2.1.8 Beta 1 dla Safari (eksperymentalna)](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-safari-2.1.8.zip)** · [Wróć do instrukcji głównej](../README.md)
 
 To instalacja tymczasowa. Możesz wypróbować dodatek bez Xcode i konta deweloperskiego Apple. [Safari usuwa go po 24 godzinach lub po zamknięciu przeglądarki](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension), zależnie od tego, co nastąpi wcześniej. Przed zamknięciem Safari wyeksportuj ustawienia, które chcesz zachować.
 
@@ -38,6 +38,10 @@ Safari przechowuje profile i filtry lokalnie. [Funkcja storage.sync w Safari nie
 
 ## Jak odtworzyć paczkę
 
+Pobierz [źródła 2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-2.1.8-source.zip) i rozpakuj do pustego katalogu. Z Node.js 24, npm 11 i Pythonem 3 uruchom w nim `npm ci --ignore-scripts`, a następnie `python3 build.py`. Plik `dist/pepperfilter-safari-2.1.8.zip` ma sumę SHA-256 `d8c8ccb5932bc3a85bd1e85b6e1f2a3f379a5f87eeb4b1e4a6d3a6832e498bf9` w środowisku referencyjnym.
+
+### Archiwalna instrukcja dla 2.1.7
+
 Punktem wyjścia jest [ZIP Chromium 2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip). Możesz go też zbudować z [oryginalnych źródeł](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-2.1.7-source.zip) zgodnie z dołączoną instrukcją.
 
 [Skrypt](build.py) sprawdza SHA-256 paczki Chromium, usuwa opcję `open_in_tab` i ogranicza uprawnienia do tych samych dwóch adresów co skrypt filtrujący (`https://pepper.pl/*` i `https://www.pepper.pl/*`). [Poprawka panelu](panel.patch) ukrywa synchronizację w Safari, obsługuje brak dostępu do aktywnej karty i dostosowuje widok do wąskiego okna. Kod filtrowania pozostaje bez zmian.
@@ -56,10 +60,10 @@ SHA-256 paczki Safari w repozytorium wynosi `7f387909207e860902f3c20c5be91fe4d08
 Na macOS 15.4 lub nowszym z odpowiednim SDK uruchom w katalogu `safari` poniższe polecenia. Test ładuje ZIP w osobnej sesji WebKit, używa dwóch przykładowych ofert i sprawdza filtrowanie, statystyki, ustawienia, profile i pauzę. Nie zmienia ustawień Safari.
 
 ```sh
-swiftc -parse-as-library WebKitSmoke.swift -o /tmp/pepperfilter-webkit
-/tmp/pepperfilter-webkit pepperfilter-safari-2.1.7.zip
+swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library WebKitSmoke.swift -o /tmp/pepperfilter-webkit
+/tmp/pepperfilter-webkit ~/Downloads/pepperfilter-safari-2.1.8.zip
 ```
 
 ### Wersja instalowana z aplikacją
 
-Do instalacji na dłużej potrzebna jest podpisana aplikacja z rozszerzeniem. Po rozpakowaniu ZIP-a do folderu `pepperfilter-safari-2.1.7` możesz utworzyć projekt w Xcode za pomocą `xcrun safari-web-extension-packager ./pepperfilter-safari-2.1.7 --macos-only --copy-resources`. Wybierz własny zespół i certyfikat w **Signing & Capabilities** aplikacji i rozszerzenia. Uruchom aplikację i włącz rozszerzenie w Safari. Wyłącz wcześniej kopię tymczasową. [Instrukcja dystrybucji Apple](https://developer.apple.com/documentation/safariservices/distributing-your-safari-web-extension).
+Do instalacji na dłużej potrzebna jest podpisana aplikacja z rozszerzeniem. Po rozpakowaniu ZIP-a do folderu `pepperfilter-safari-2.1.8` możesz utworzyć projekt w Xcode za pomocą `xcrun safari-web-extension-packager ./pepperfilter-safari-2.1.8 --macos-only --copy-resources`. Wybierz własny zespół i certyfikat w **Signing & Capabilities** aplikacji i rozszerzenia. Uruchom aplikację i włącz rozszerzenie w Safari. Wyłącz wcześniej kopię tymczasową. [Instrukcja dystrybucji Apple](https://developer.apple.com/documentation/safariservices/distributing-your-safari-web-extension).
