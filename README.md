@@ -6,16 +6,20 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 [Kod źródłowy i weryfikacja](#kod-źródłowy) · [Instalacja](#instalacja-na-komputerze)
 
-## Pobierz 2.1.7 Beta 1
+## Pobierz 2.1.8 Beta 1
 
-**[Pobierz pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-Desktop-2.1.7.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
+W panelu wpisz np. `TCL, Hisense` i kliknij **Dodaj**. Każda marka trafi do osobnego wiersza. Przecinek między cyframi, np. `1,5 l`, zostaje na miejscu. W ustawieniach listy blokad i wyjątków zachowują dotychczasowe znaczenie. Przycisk **Rozdziel po przecinkach** działa na całą wybraną listę po potwierdzeniu.
+
+Dzięki [IGI2](https://github.com/IGI2) za wersję Safari i pomysł na obsługę wielu fraz!
+
+**[Pobierz pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-Desktop-2.1.8.zip)** · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases) · [Zgłoś błąd](https://github.com/erjot74/pepperfilter-releases/issues/new)
 
 | Przeglądarka | Rozszerzenie | Instalacja |
 | --- | --- | --- |
-| Firefox 142+ | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-firefox-2.1.7.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
-| Google Chrome | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#google-chrome) |
-| Microsoft Edge | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-chromium-2.1.7.zip) | [Tryb dewelopera](#microsoft-edge) |
-| Safari na Macu | [Pobierz ZIP](safari/pepperfilter-safari-2.1.7.zip?raw=1) | [Tymczasowa](safari/README.md) |
+| Firefox 142+ | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-firefox-2.1.8.zip) | [Tymczasowa](#firefox-142-lub-nowszy) |
+| Google Chrome | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-chromium-2.1.8.zip) | [Tryb dewelopera](#google-chrome) |
+| Microsoft Edge | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-chromium-2.1.8.zip) | [Tryb dewelopera](#microsoft-edge) |
+| Safari na Macu | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-safari-2.1.8.zip) | [Tymczasowa](safari/README.md) |
 
 **Publiczna beta na komputery.** Instalacja i aktualizacje są ręczne. W Firefoksie i Safari po ponownym uruchomieniu przeglądarki trzeba wczytać dodatek jeszcze raz. Android i iOS pozostają poza zakresem tej wersji. To niezależny projekt, niezwiązany z Pepper.pl.
 
@@ -30,7 +34,7 @@ Ukryj na [Pepper.pl](https://www.pepper.pl/) oferty z wybranych sklepów, od kon
 
 ## Kod źródłowy
 
-**[Źródła 2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-2.1.7-source.zip)** · [Źródła 2.1.6 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-2.1.6-source.zip)
+**[Źródła 2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/pepperfilter-2.1.8-source.zip)** · [Źródła 2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.7-beta.1/pepperfilter-2.1.7-source.zip) · [Źródła 2.1.6 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.6-beta.1/pepperfilter-2.1.6-source.zip)
 
 Każdy ZIP ze źródłami zawiera katalog `src`, testy, skrypty budowania, wersje zależności i licencję MIT. Instrukcję znajdziesz w README.md w środku archiwum. Możesz samodzielnie zbudować dodatek i porównać sumy SHA-256 z wartościami przy paczkach Firefox i Chromium w sekcji Assets.
 
@@ -38,17 +42,17 @@ Każdy ZIP ze źródłami zawiera katalog `src`, testy, skrypty budowania, wersj
 
 Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
 
-[Jak odtworzyć ZIP dla Safari](safari/README.md#jak-odtworzyć-paczkę) z paczki Chromium 2.1.7 Beta 1.
+[Jak odtworzyć ZIP dla Safari](safari/README.md#jak-odtworzyć-paczkę) ze źródeł 2.1.8 Beta 1.
 
 ## Instalacja na komputerze
 
 **Safari na Macu** ma [osobną instrukcję ze zrzutami ekranu](safari/README.md). Po włączeniu dodatku otwórz Pepper.pl, kliknij papryczkę na pasku Safari i wybierz **Always Allow on This Website**. Instalacja tymczasowa wygasa po zamknięciu Safari lub po 24 godzinach.
 
-**Desktop** to jeden ZIP z wersjami dla Firefoksa, Chrome i Edge oraz instrukcją. Poniższe kroki dotyczą instalacji w Windows. Paczki Desktop 2.1.7 nie testowaliśmy na macOS ani w Linuksie.
+**Desktop** to jeden ZIP z wersjami dla Firefoksa, Chrome i Edge oraz instrukcją. Poniższe kroki dotyczą instalacji w Windows. Paczki Desktop 2.1.8 nie testowaliśmy na macOS ani w Linuksie.
 
-1. Pobierz pakiet Desktop lub osobny ZIP dla Firefoksa, Chrome albo Edge z tabeli powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code” z GitHuba. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.7.zip`. Oczekiwany wynik to `8a0be031547e0565a11d0375dde13dc491de3ba0e47ae053a9dd87f543d2234e`.
+1. Pobierz pakiet Desktop lub osobny ZIP dla Firefoksa, Chrome albo Edge z tabeli powyżej. Nie potrzebujesz konta GitHub ani Mozilla. Pomiń automatyczne archiwa „Source code” z GitHuba. W Windows możesz sprawdzić sumę SHA-256 paczki Desktop poleceniem PowerShell `Get-FileHash .\pepperfilter-Desktop-2.1.8.zip`. Oczekiwany wynik to `103a23acd83c46706aaa99a46d481432185eaa914853d9162a12c092312f5023`.
 2. Jeśli używasz starszej wersji, najpierw wybierz **papryczka na pasku → Wszystkie ustawienia → Profile i kopie → Eksportuj JSON**. Eksport obejmuje bieżące ustawienia. Dla każdego potrzebnego profilu wykonaj osobny eksport. Wyłącz poprzednią kopię lub skrypt, żeby nie uruchamiać obu jednocześnie.
-3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.7`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
+3. Kliknij ZIP prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż nowy folder, np. `Dokumenty\pepperfilter\2.1.8`. W paczce Desktop znajdziesz `START.txt` i foldery `Firefox` oraz `Chrome-Edge`. Zachowaj je na czas testów.
 4. Jeśli pobierasz osobną paczkę przeglądarki, rozpakowany katalog z manifestem zastępuje wymieniony niżej folder Firefox lub Chrome-Edge. Wybierz poniżej swoją przeglądarkę. Adresy wewnętrzne skopiuj bezpośrednio do paska adresu i naciśnij Enter.
 
 ### Firefox 142 lub nowszy
@@ -65,14 +69,14 @@ Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox`
 1. Wpisz `chrome://extensions/`.
 2. W prawym górnym rogu włącz **Tryb dewelopera** (Developer mode).
 3. Kliknij **Załaduj rozpakowane** (Load unpacked). Wskaż **folder** `Chrome-Edge`, w którym bezpośrednio znajduje się `manifest.json`. Kliknij **Wybierz folder**.
-4. Sprawdź, czy karta pepperfilter pokazuje wersję 2.1.7 i włączony przełącznik. W menu puzzla kliknij pinezkę przy pepperfilter. Odśwież [Pepper.pl](https://www.pepper.pl/).
+4. Sprawdź, czy karta pepperfilter pokazuje wersję 2.1.8 i włączony przełącznik. W menu puzzla kliknij pinezkę przy pepperfilter. Odśwież [Pepper.pl](https://www.pepper.pl/).
 
 ### Microsoft Edge
 
 1. Wpisz `edge://extensions/`.
 2. Włącz **Tryb dewelopera** (Developer mode). Jeśli nie widzisz przełącznika, rozwiń menu po lewej.
 3. Kliknij **Załaduj rozpakowane** (Load unpacked). Zaznacz **folder** `Chrome-Edge` zawierający `manifest.json` i potwierdź wybór.
-4. Sprawdź, czy pepperfilter 2.1.7 jest włączony. W menu **Rozszerzenia** wybierz wyświetlanie pepperfilter na pasku narzędzi. Odśwież [Pepper.pl](https://www.pepper.pl/).
+4. Sprawdź, czy pepperfilter 2.1.8 jest włączony. W menu **Rozszerzenia** wybierz wyświetlanie pepperfilter na pasku narzędzi. Odśwież [Pepper.pl](https://www.pepper.pl/).
 
 W Chrome i Edge pozostaw rozpakowany folder w tej samej lokalizacji. Aktualizacje w tej wersji testowej instalujesz ręcznie. Aby wrócić do wcześniejszej wersji, wyłącz nową kopię i włącz poprzednią. W Firefoksie po restarcie wskaż manifest poprzedniej wersji. Jeśli potrzebujesz kopii ustawień, wybierz **Wszystkie ustawienia → Profile i kopie → Importuj JSON**.
 
@@ -112,5 +116,3 @@ Eksport zapisuje ustawienia w pliku JSON. W Safari ustawienia pozostają na urz�
 ## Wsparcie projektu
 
 Wszystkie funkcje są bezpłatne. Jeśli pepperfilter ułatwia Ci szukanie okazji, możesz [postawić mi kawę ☕](https://buycoffee.to/pepperfilter). W panelu wybierz „Postaw mi kawę ☕”, a następnie „Wybierz kwotę”. Wsparcie jest dobrowolne. Dodatek nie przesyła do BuyCoffee.to list filtrów ani nie odczytuje danych płatniczych.
-
-
