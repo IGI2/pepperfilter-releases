@@ -5,18 +5,18 @@
   <a href="docs/instalacja.md">Instalacja</a> · <a href="#pierwszy-filtr">Pierwszy filtr</a> · <a href="docs/instalacja.md#jeśli-coś-nie-działa">Pomoc</a> · <a href="PRIVACY.md">Prywatność</a>
 </p>
 
-## Pobierz 2.1.9 Beta 1
+## Pobierz 2.1.10 Beta 1
 
 | Przeglądarka | Paczka | Instalacja |
 | --- | --- | --- |
-| **Firefox 142+** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/pepperfilter-firefox-2.1.9.zip) | [Tymczasowa](docs/instalacja.md#firefox-142-lub-nowszy) |
-| **Google Chrome** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/pepperfilter-chromium-2.1.9.zip) | [Tryb dewelopera](docs/instalacja.md#google-chrome) |
-| **Microsoft Edge** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/pepperfilter-chromium-2.1.9.zip) | [Tryb dewelopera](docs/instalacja.md#microsoft-edge) |
-| **Safari na Macu** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/pepperfilter-safari-2.1.9.zip) | [Tymczasowa](safari/README.md) |
+| **Firefox 142+** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/pepperfilter-firefox-2.1.10.zip) | [Tymczasowa](docs/instalacja.md#firefox-142-lub-nowszy) |
+| **Google Chrome** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/pepperfilter-chromium-2.1.10.zip) | [Tryb dewelopera](docs/instalacja.md#google-chrome) |
+| **Microsoft Edge** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/pepperfilter-chromium-2.1.10.zip) | [Tryb dewelopera](docs/instalacja.md#microsoft-edge) |
+| **Safari na Macu** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/pepperfilter-safari-2.1.10.zip) | [Tymczasowa](safari/README.md) |
 
-[Pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/pepperfilter-Desktop-2.1.9.zip) · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases)
+[Pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/pepperfilter-Desktop-2.1.10.zip) · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases)
 
-**Nowość w 2.1.9:** nieudany import, przywracanie profilu lub pobranie kopii z synchronizacji nie podmienia już ustawień w panelu. Dzięki [IGI2](https://github.com/IGI2) za poprawkę i test regresji ([#5](https://github.com/erjot74/pepperfilter-releases/pull/5)).
+**Poprawka w 2.1.10 Beta 1** — w Safari po ponownym kliknięciu papryczki panel mógł być pusty. Teraz otwiera się ponownie i ponawia odczyt liczby ofert, jeśli karta nie odpowie za pierwszym razem. Dzięki [IGI2](https://github.com/IGI2) za [poprawkę i testy](https://github.com/erjot74/pepperfilter-releases/pull/10).
 
 **Tylko na komputery.** Dodatek instalujesz i aktualizujesz ręcznie. W Firefoksie wczytaj go ponownie po restarcie przeglądarki. Eksperymentalna wersja dla Safari wygasa po zamknięciu przeglądarki lub po 24 godzinach, zależnie od tego, co nastąpi wcześniej.
 

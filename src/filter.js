@@ -355,7 +355,18 @@
     apply();
   }
   api.runtime.onMessage.addListener((msg, sender, reply) => {
-    if (msg === "stats") reply(apply());
+    if (msg === "stats") {
+      reply(apply());
+      return;
+    }
+    if (msg?.type === "pepperfilter:stats" && typeof msg.request === "string") {
+      const data = apply();
+      // The popup may already be closed when Safari delivers this message.
+      if (data) api.runtime.sendMessage({
+        type: "pepperfilter:result", request: msg.request, data,
+      }).catch(() => {});
+      reply(!!data);
+    }
   });
   api.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes.config) update(changes.config.newValue);

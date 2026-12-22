@@ -11,6 +11,7 @@ const { outputFiles } = require("esbuild").buildSync({
   target: "es2022",
 });
 fs.mkdirSync("dist", { recursive: true });
+fs.writeFileSync("dist/re2.js", outputFiles[0].text);
 fs.writeFileSync(
   "dist/engine.js",
   outputFiles[0].text + "\n" + fs.readFileSync("src/common.js", "utf8"),

@@ -16,12 +16,24 @@ def archive(path):
         print(f'{path} -> {old}')
 
 archive(dist/'engine.js')
+archive(dist/'re2.js')
 subprocess.run(['node','bundle.cjs'],cwd=root,check=True)
+common = (root/'src/common.js').read_bytes()
 for target in ('firefox', 'chromium', 'safari'):
     dest = root/'dist'/(target + ('-intl' if international else ''))
     archive(dest)
     shutil.copytree(root/'src',dest,ignore=shutil.ignore_patterns('common.js'))
-    shutil.copyfile(root/'dist/engine.js',dest/'engine.js')
+    if target == 'safari':
+        # Safari can inject the same scripts twice into one document. Keep
+        # common.js bindings inside a block and install listeners only once.
+        shutil.copyfile(dist/'re2.js', dest/'engine.js')
+        for name in ('panel', 'filter'):
+            entry = dest/f'{name}.js'
+            guard = f'globalThis.__pepperfilter_{name}'
+            start = f'"use strict";\nif ({guard} !== document) {{\n{guard} = document;\n'
+            entry.write_bytes(start.encode() + common + b'\n' + entry.read_bytes() + b'\n}\n')
+    else:
+        shutil.copyfile(dist/'engine.js', dest/'engine.js')
     shutil.copyfile(root/'node_modules/re2js/LICENSE',dest/'RE2JS-LICENSE.txt')
     shutil.copyfile(dest/'panel.html',dest/'options.html')
     manifest=dest/'manifest.json'
