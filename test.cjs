@@ -4,6 +4,88 @@ const { JSDOM } = require("jsdom"),
 const card = (title, shop, user, path = "/promocje/abc") =>
   `<article class="thread"><a class="thread-title" href="${path}">${title}</a><a class="link text--b overflow--wrap-off">${shop}</a><span class="overflow--ellipsis size--all-xs">Dodane przez ${user}</span></article>`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function testPageAccess(dir, read) {
+  const safari = dir.endsWith("safari");
+  const w = new JSDOM(read("panel.html"), {
+    url: (safari ? "safari-web-extension" : "https") + "://local/panel.html",
+    runScripts: "outside-only",
+  }).window;
+  const q = id => w.document.getElementById(id);
+  const tab = { id: 7, url: "https://www.pepper.pl/search?q=tv" };
+  const page = {
+    count: 2, hidden: 1, stores: ["Shop"], reasons: ["TCL"],
+    deals: [{ id: "1", label: "TV" }],
+  };
+  let data = page, access = false, writes = 0;
+  const checked = [], listeners = new Set();
+  const api = w.browser = {
+    storage: {
+      local: { get: async () => ({ config: {} }), set: async () => { writes++; } },
+      onChanged: { addListener() {} },
+    },
+    runtime: { onMessage: {
+      addListener: fn => listeners.add(fn), removeListener: fn => listeners.delete(fn),
+    } },
+    tabs: {
+      query: async () => [tab],
+      sendMessage: async () => {
+        if (!data) throw Error("No response");
+        return data;
+      },
+    },
+    permissions: { contains: async ({ origins }) => {
+      checked.push(...origins);
+      return access;
+    } },
+  };
+  // Shorten the Safari retry delays without changing the order of callbacks.
+  const schedule = w.setTimeout.bind(w);
+  w.setTimeout = (fn, ms) => schedule(fn, ms === 180 || ms === 600 ? 0 : ms);
+  try {
+    await w.eval(read("engine.js") + "\n" + read("panel.js"));
+    const check = () => q("checkPage").onclick();
+    await check();
+    assert.match(q("stats").textContent, /1 z 2/);
+    assert(q("pageHint").hidden && q("checkPage").hidden);
+    assert.equal(checked.length, 0);
+    data = null;
+    await check();
+    assert.match(q("stats").textContent, safari ? /Brak dostępu/ : /Sprawdź dostęp/);
+    assert.match(q("pageHint").textContent, safari ? /Edytuj witryny/ : /ustawieniach rozszerzenia/);
+    assert.deepEqual(checked, safari ? ["https://www.pepper.pl/*"] : []);
+    assert(!q("checkPage").hidden && !q("checkPage").disabled);
+    assert(q("ratio").hidden && q("reasonBox").hidden && q("actions").hidden);
+    for (const id of ["pick", "reasons", "deals"]) assert(!q(id).childElementCount);
+    if (safari) {
+      access = true;
+      await check();
+      assert.match(q("stats").textContent, /nie odpowiada/);
+      api.permissions.contains = async () => { throw Error("Unavailable"); };
+      await check();
+      assert.match(q("stats").textContent, /Sprawdź dostęp/);
+    }
+    delete api.permissions;
+    delete tab.url;
+    await check();
+    assert.match(q("pageHint").textContent, /Masz już otwarte Pepper.pl/);
+    tab.url = "https://www.pepper.pl.example.org/";
+    await check();
+    assert(q("pageHint").hidden && q("checkPage").hidden);
+    tab.url = "https://pepper.pl/";
+    q("language").value = "en";
+    await check();
+    assert.match(q("stats").textContent, /Check access/);
+    data = { count: 0, hidden: 0, stores: [], reasons: [], deals: [] };
+    await check();
+    assert.match(q("stats").textContent, /0 of 0/);
+    assert(q("pageHint").hidden && q("checkPage").hidden);
+    assert.equal(listeners.size, 0);
+    assert.equal(writes, 0);
+  } finally {
+    w.close();
+  }
+}
+
 async function testSafariPopup(read) {
   // Use classic script elements: separate eval calls hide global redeclarations.
   const errors = [], changes = [], replies = new Set();
@@ -142,6 +224,7 @@ async function testFailedImport(dir, read) {
 
 async function test(dir) {
   const read = (f) => fs.readFileSync(dir + "/" + f, "utf8");
+  await testPageAccess(dir, read);
   if (dir.endsWith("safari")) await testSafariPopup(read);
   await testFailedImport(dir, read);
   const runtime = {

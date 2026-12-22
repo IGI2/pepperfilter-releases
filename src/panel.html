@@ -20,7 +20,11 @@
     </header>
     <main>
       <div id="quick">
-        <div id="stats" role="status"></div>
+        <div role="status" aria-atomic="true">
+          <div id="stats"></div>
+          <p id="pageHint" hidden></p>
+        </div>
+        <button id="checkPage" type="button" hidden data-en="Check again">Sprawdź ponownie</button>
         <progress
           id="ratio"
           hidden
