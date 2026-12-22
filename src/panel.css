@@ -191,6 +191,14 @@ main {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+#pageHint {
+  margin: 6px 0 10px;
+}
+#checkPage {
+  padding: 6px 10px;
+  color: var(--accent);
+  font-size: 13px;
+}
 progress {
   width: 100%;
   height: 4px;
@@ -463,7 +471,7 @@ dialog .row {
 
 .dealRow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .dealRow div { min-width:0; }
-.dealRow strong { display:block; margin-bottom:2px; }
+.dealRow strong { display:block; margin-top:2px; color:var(--accent); font-weight:600; }
 .dealRow button { flex:none; padding:6px 8px; font-size:12px; }
 #manualRows, #exceptionRows { max-height:260px; font-size:14px; }
 #reasons { max-height:188px; }
