@@ -3,7 +3,8 @@
   const q = (id) => document.getElementById(id);
   const full = location.pathname.endsWith("/options.html");
   // Safari exposes storage.sync but keeps it local to this device.
-  const canSync = location.protocol !== "safari-web-extension:" && !!api.storage.sync;
+  const safari = location.protocol === "safari-web-extension:";
+  const canSync = !safari && !!api.storage.sync;
   q("sync").hidden = !canSync;
   q("localOnlyNote").hidden = canSync;
   document.body.classList.toggle("full", full);
@@ -169,17 +170,43 @@
       }));
     }
   }
+  // Safari sometimes delivers the request but drops the direct reply.
+  function retryStats(tabId) {
+    return new Promise(resolve => {
+      const request = crypto.randomUUID();
+      const finish = data => {
+        clearTimeout(timeout);
+        api.runtime.onMessage.removeListener(receive);
+        resolve(data);
+      };
+      const receive = (msg, sender) => {
+        if (msg?.type === "pepperfilter:result" && msg.request === request &&
+            sender.tab?.id === tabId) finish(msg.data);
+      };
+      const timeout = setTimeout(() => finish(null), 800);
+      api.runtime.onMessage.addListener(receive);
+      api.tabs.sendMessage(tabId, { type: "pepperfilter:stats", request })
+        .catch(() => finish(null));
+    });
+  }
+  let statsRequest = 0;
   async function stats() {
     if (full) return;
+    const request = ++statsRequest;
     let d;
-    try {
-      const [tab] = await api.tabs.query({ currentWindow: true, active: true });
-      if (!tab) return;
-      d = await api.tabs.sendMessage(tab.id, "stats");
-    } catch {
-      return;
+    for (const delay of safari ? [0, 180, 600] : [0]) {
+      if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+      if (request !== statsRequest) return;
+      try {
+        const [tab] = await api.tabs.query({ currentWindow: true, active: true });
+        if (tab?.id == null) continue;
+        d = delay ? await retryStats(tab.id) : await api.tabs.sendMessage(tab.id, "stats");
+        if (d) break;
+      } catch {
+        // A tab may be loading or have no content script.
+      }
     }
-    if (!d) return;
+    if (!d || request !== statsRequest) return;
     q("stats").textContent =
       tr(
         "Ukryto " + d.hidden + " z " + d.count + " ofert. Sklepy: ",
@@ -270,6 +297,12 @@
     }
   });
   stats();
+  if (safari && !full) {
+    window.addEventListener("focus", stats);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) stats();
+    });
+  }
   for (const k of fieldIds) {
     q(k).oninput = () => {
       if (k === "skipped") {
