@@ -10,6 +10,7 @@ Gałąź [main](https://github.com/erjot74/pepperfilter-releases/tree/main) zawi
 
 | Wydanie | Kod w GitHubie | Porównanie |
 | --- | --- | --- |
+| [2.1.10 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.10-beta.1) | [Źródła 2.1.10](https://github.com/erjot74/pepperfilter-releases/tree/v2.1.10-beta.1) | [Zmiany od 2.1.9](https://github.com/erjot74/pepperfilter-releases/compare/v2.1.9-beta.1...v2.1.10-beta.1) |
 | [2.1.9 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.9-beta.1) | [Źródła 2.1.9](https://github.com/erjot74/pepperfilter-releases/tree/v2.1.9-beta.1) | [Zmiany od 2.1.8](https://github.com/erjot74/pepperfilter-releases/compare/8882cbd14d172a75f2f05030ed9cee97f7bceeef...v2.1.9-beta.1) |
 | [2.1.8 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.8-beta.1) | [Źródła 2.1.8](https://github.com/erjot74/pepperfilter-releases/tree/8882cbd14d172a75f2f05030ed9cee97f7bceeef) | [Zmiany od 2.1.7](https://github.com/erjot74/pepperfilter-releases/compare/317e88e92c46e9df2838e7329c9bb0509718b735...8882cbd14d172a75f2f05030ed9cee97f7bceeef) |
 | [2.1.7 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/tag/v2.1.7-beta.1) | [Źródła 2.1.7](https://github.com/erjot74/pepperfilter-releases/tree/317e88e92c46e9df2838e7329c9bb0509718b735) | [Zmiany od 2.1.6](https://github.com/erjot74/pepperfilter-releases/compare/7b00d3eb2d7a381ccf44f5885ebc611cf76d0d46...317e88e92c46e9df2838e7329c9bb0509718b735) |
@@ -30,7 +31,7 @@ npm test
 npm run lint
 ```
 
-Gotowe paczki znajdziesz w `dist/`. Skrypt [bundle.cjs](../bundle.cjs) łączy RE2JS z kodem z `src/common.js` w pliku `engine.js`. [GitHub Actions](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml) buduje paczki z plików w Git. Dla 2.1.9 Beta 1 porównaj sumy ZIP-ów z plikiem SHA256SUMS.txt wydania. Aby odtworzyć wszystkie pięć paczek, uruchom dodatkowo `python3 package_release.py --dist dist` z czystego checkoutu tagu (wymaga Git). Niżej zachowaliśmy osobną procedurę odtwarzania 2.1.8.
+Gotowe paczki znajdziesz w `dist/`. W Firefoksie i Chromium skrypt [bundle.cjs](../bundle.cjs) łączy RE2JS z kodem z `src/common.js` w pliku `engine.js`. [GitHub Actions](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml) buduje paczki z plików w Git. Dla 2.1.10 Beta 1 porównaj sumy ZIP-ów z plikiem SHA256SUMS.txt wydania. Aby odtworzyć wszystkie pięć paczek, uruchom dodatkowo `python3 package_release.py --dist dist` z czystego checkoutu tagu (wymaga Git). Niżej zachowaliśmy osobną procedurę odtwarzania 2.1.8.
 
 W paczce Safari `engine.js` zawiera samą bibliotekę RE2JS. Skrypt `build.py` dołącza `common.js` do `panel.js` i `filter.js`. Każdy z tych skryptów ma własny zakres zmiennych i uruchamia się raz na dokument.
 
@@ -38,13 +39,13 @@ W paczce Safari `engine.js` zawiera samą bibliotekę RE2JS. Skrypt `build.py` d
 
 Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
 
-W Windows sprawdzisz pakiet Desktop 2.1.9 w PowerShellu.
+W Windows sprawdzisz pakiet Desktop 2.1.10 w PowerShellu.
 
 ```powershell
-Get-FileHash .\pepperfilter-Desktop-2.1.9.zip -Algorithm SHA256
+Get-FileHash .\pepperfilter-Desktop-2.1.10.zip -Algorithm SHA256
 ```
 
-Porównaj wynik z [SHA256SUMS.txt wydania 2.1.9 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.9-beta.1/SHA256SUMS.txt). W tym pliku znajdziesz sumy wszystkich pięciu paczek. Dla wcześniejszej wersji 2.1.8 zachowano [jej oryginalne sumy](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/SHA256SUMS.txt).
+Porównaj wynik z [SHA256SUMS.txt wydania 2.1.10 Beta 1](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.10-beta.1/SHA256SUMS.txt). W tym pliku znajdziesz sumy wszystkich pięciu paczek. Dla wcześniejszej wersji 2.1.8 zachowano [jej oryginalne sumy](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.1.8-beta.1/SHA256SUMS.txt).
 
 ## Jak odtworzyć dokładne sumy wersji 2.1.8 Beta 1
 
