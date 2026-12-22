@@ -5,16 +5,18 @@
   <a href="docs/instalacja.md">Instalacja</a> · <a href="#pierwszy-filtr">Pierwszy filtr</a> · <a href="docs/instalacja.md#jeśli-coś-nie-działa">Pomoc</a> · <a href="PRIVACY.md">Prywatność</a>
 </p>
 
-## Pobierz 2.2.1 Beta 1
+## Pobierz 2.2.2 Beta 1
 
 | Przeglądarka | Paczka | Instalacja |
 | --- | --- | --- |
-| **Firefox 142+** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.1-beta.1/pepperfilter-firefox-2.2.1.zip) | [Tymczasowa](docs/instalacja.md#firefox-142-lub-nowszy) |
-| **Google Chrome** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.1-beta.1/pepperfilter-chromium-2.2.1.zip) | [Tryb dewelopera](docs/instalacja.md#google-chrome) |
-| **Microsoft Edge** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.1-beta.1/pepperfilter-chromium-2.2.1.zip) | [Tryb dewelopera](docs/instalacja.md#microsoft-edge) |
-| **Safari na Macu** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.1-beta.1/pepperfilter-safari-2.2.1.zip) | [Tymczasowa](safari/README.md) |
+| **Firefox 142+** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.2-beta.1/pepperfilter-firefox-2.2.2.zip) | [Tymczasowa](docs/instalacja.md#firefox-142-lub-nowszy) |
+| **Google Chrome** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.2-beta.1/pepperfilter-chromium-2.2.2.zip) | [Tryb dewelopera](docs/instalacja.md#google-chrome) |
+| **Microsoft Edge** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.2-beta.1/pepperfilter-chromium-2.2.2.zip) | [Tryb dewelopera](docs/instalacja.md#microsoft-edge) |
+| **Safari na Macu** | [Pobierz ZIP](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.2-beta.1/pepperfilter-safari-2.2.2.zip) | [Tymczasowa](safari/README.md) |
 
-[Pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.1-beta.1/pepperfilter-Desktop-2.2.1.zip) · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases)
+[Pakiet Desktop dla Firefoksa, Chrome i Edge](https://github.com/erjot74/pepperfilter-releases/releases/download/v2.2.2-beta.1/pepperfilter-Desktop-2.2.2.zip) · [Wszystkie wydania](https://github.com/erjot74/pepperfilter-releases/releases)
+
+**Nowość w 2.2.2 Beta 1** — czytelniejszy panel Safari: od razu pokazuje listę ukrytych okazji i przyciski przywracania, ma wygodniejsze skróty i układ w wąskim oknie. Dzięki [IGI2](https://github.com/IGI2) za [PR #17](https://github.com/erjot74/pepperfilter-releases/pull/17). Firefox i Chromium wyglądają tak jak wcześniej.
 
 **Nowości w 2.2.1 Beta 1** — panel pokazuje konkretną frazę, która ukryła ofertę. Safari otrzymało dokładniejsze wskazówki dotyczące dostępu do Pepper.pl oraz przycisk „Sprawdź ponownie”. Dzięki [IGI2](https://github.com/IGI2) za [PR #11](https://github.com/erjot74/pepperfilter-releases/pull/11) i [PR #14](https://github.com/erjot74/pepperfilter-releases/pull/14).
 
