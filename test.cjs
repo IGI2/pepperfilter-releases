@@ -4,6 +4,81 @@ const { JSDOM } = require("jsdom"),
 const card = (title, shop, user, path = "/promocje/abc") =>
   `<article class="thread"><a class="thread-title" href="${path}">${title}</a><a class="link text--b overflow--wrap-off">${shop}</a><span class="overflow--ellipsis size--all-xs">Dodane przez ${user}</span></article>`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function testSafariPopup(read) {
+  // Use classic script elements: separate eval calls hide global redeclarations.
+  const errors = [], changes = [], replies = new Set();
+  let requests = 0, onMessage, sendResult;
+  function load(page, name, runtime) {
+    const w = new JSDOM(page, {
+      url: name === "filter" ? "https://www.pepper.pl/" : "safari-web-extension://local/panel.html",
+      runScripts: "dangerously",
+    }).window;
+    w.addEventListener("error", event => {
+      errors.push(event.message);
+      event.preventDefault();
+    });
+    w.browser = {
+      storage: {
+        local: { get: async () => ({ config: { titles: "TCL" } }) },
+        onChanged: { addListener: fn => changes.push(fn) },
+      },
+      runtime,
+      tabs: {
+        query: async () => [{ id: 7 }],
+        sendMessage: async (id, msg) => {
+          requests++;
+          if (msg === "stats") return undefined; // Safari dropped the first reply.
+          onMessage(msg, {}, () => {});
+        },
+      },
+    };
+    for (let i = 0; i < 2; i++) {
+      for (const script of ["engine", name]) {
+        const node = w.document.createElement("script");
+        node.textContent = read(script + ".js");
+        w.document.body.append(node);
+      }
+    }
+    return w;
+  }
+  const result = new Promise(resolve => { sendResult = resolve; });
+  const page = load(card("TCL", "Shop", "a") + card("LG", "Shop", "b"), "filter", {
+    onMessage: { addListener: fn => { onMessage = fn; } },
+    sendMessage: async msg => {
+      for (const receive of replies) {
+        const other = { ...msg, data: { ...msg.data, count: 99 } };
+        receive(other, { tab: { id: 8 } });
+        receive({ ...other, request: "old" }, { tab: { id: 7 } });
+        receive(msg, { tab: { id: 7 } });
+      }
+      sendResult();
+    },
+  });
+  const popup = load(read("panel.html"), "panel", {
+    onMessage: { addListener: fn => replies.add(fn), removeListener: fn => replies.delete(fn) },
+  });
+  try {
+    assert.deepEqual(errors, []);
+    let timeout;
+    try {
+      await Promise.race([result, new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(Error("Missing Safari stats retry")), 2000);
+      })]);
+    } finally {
+      clearTimeout(timeout);
+    }
+    assert.equal(changes.length, 2);
+    assert.equal(requests, 2);
+    assert.equal(replies.size, 0);
+    assert.equal(page.document.querySelectorAll(".pepperfilter-actions").length, 1);
+    assert.match(popup.document.getElementById("stats").textContent, /1 z 2/);
+    assert.match(popup.document.getElementById("reasons").textContent, /TCL/);
+  } finally {
+    popup.close();
+    page.close();
+  }
+}
+
 async function testFailedImport(dir, read) {
   const safari = dir.endsWith("safari");
   const w = new JSDOM(read("options.html"), {
@@ -67,6 +142,7 @@ async function testFailedImport(dir, read) {
 
 async function test(dir) {
   const read = (f) => fs.readFileSync(dir + "/" + f, "utf8");
+  if (dir.endsWith("safari")) await testSafariPopup(read);
   await testFailedImport(dir, read);
   const runtime = {
     id: "local",

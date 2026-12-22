@@ -168,7 +168,7 @@ jobs:
             echo "Test działa w osobnej sesji WebKit, bez instalowania rozszerzenia w Safari."
           } >> "$GITHUB_STEP_SUMMARY"
           swiftc -target "$(uname -m)-apple-macosx15.4" -parse-as-library safari/WebKitSmoke.swift -o "$RUNNER_TEMP/webkit-test"
-          "$RUNNER_TEMP/webkit-test" "$PWD/smoke.zip"
+          "$RUNNER_TEMP/webkit-test" "$PWD/smoke.zip" --reinject
       - name: Zbuduj testową aplikację macOS bez certyfikatu
         env:
           VERSION: ${{ needs.build.outputs.version }}

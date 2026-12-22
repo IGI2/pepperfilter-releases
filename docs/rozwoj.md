@@ -32,6 +32,8 @@ npm run lint
 
 Gotowe paczki znajdziesz w `dist/`. Skrypt [bundle.cjs](../bundle.cjs) łączy RE2JS z kodem z `src/common.js` w pliku `engine.js`. [GitHub Actions](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml) buduje paczki z plików w Git. Dla 2.1.9 Beta 1 porównaj sumy ZIP-ów z plikiem SHA256SUMS.txt wydania. Aby odtworzyć wszystkie pięć paczek, uruchom dodatkowo `python3 package_release.py --dist dist` z czystego checkoutu tagu (wymaga Git). Niżej zachowaliśmy osobną procedurę odtwarzania 2.1.8.
 
+W paczce Safari `engine.js` zawiera samą bibliotekę RE2JS. Skrypt `build.py` dołącza `common.js` do `panel.js` i `filter.js`. Każdy z tych skryptów ma własny zakres zmiennych i uruchamia się raz na dokument.
+
 ## Jak sprawdzić kod przed instalacją?
 
 Rozpakuj ZIP dla swojej przeglądarki. W paczce Desktop wybierz folder `Firefox` lub `Chrome-Edge`. W pliku `manifest.json` sprawdzisz uprawnienia i zakres działania. Kod uruchamiany przez przeglądarkę znajdziesz w `filter.js`, `engine.js`, `background.js` i `panel.js`. Plik `engine.js` zawiera również bibliotekę RE2JS.
@@ -67,6 +69,8 @@ Porównaj wynik z sumami dla wydania 2.1.8 Beta 1. [Instrukcja dla Safari](../sa
 ## Testy automatyczne
 
 [GitHub Actions](../.github/workflows/testy.yml) uruchamia testy po wysłaniu zmian i w PR-ach do `main` oraz `beta`, po wysłaniu tagu `v*` i na żądanie. Testy obejmują logikę filtrów, walidację dodatku dla Firefoksa i lokalne przykłady ofert w Firefoksie, Chrome, Edge i WebKit. [Wyniki ostatnich uruchomień](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml)
+
+W [teście WebKit](../safari/WebKitSmoke.swift) możesz dopisać `--reinject` po ścieżce do ZIP-a. Test ponownie ładuje skrypty panelu i sprawdza, czy nie wystąpił błąd składni ani zmiana funkcji obsługującej formularz. Przy sprawdzaniu starszych wydań możesz pominąć tę opcję.
 
 ## Co sprawdzić w kilka minut
 

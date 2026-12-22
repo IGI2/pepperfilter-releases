@@ -149,8 +149,9 @@ struct WebKitSmoke {
 
     @MainActor
     static func run() async throws {
-        guard CommandLine.arguments.count == 2 else {
-            print("Usage: pepperfilter-webkit <safari.zip>")
+        let reinject = CommandLine.arguments.count == 3 && CommandLine.arguments[2] == "--reinject"
+        guard CommandLine.arguments.count == 2 || reinject else {
+            print("Usage: pepperfilter-webkit <safari.zip> [--reinject]")
             exit(2)
         }
         _ = NSApplication.shared
@@ -189,6 +190,32 @@ struct WebKitSmoke {
         let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 376, height: 600), configuration: context.webViewConfiguration!)
         popup.load(URLRequest(url: context.baseURL.appendingPathComponent("panel.html")))
         try await check(popup, "document.getElementById('stats').textContent.includes('0 z 6')")
+        // Archived releases can still run the original smoke test without this option.
+        if reinject {
+            _ = try await popup.callAsyncJavaScript(#"""
+                const errors = [];
+                const record = event => errors.push(event.message);
+                const load = src => new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = () => resolve();
+                    script.onerror = () => reject(new Error(src));
+                    document.body.append(script);
+                });
+                const form = document.getElementById('phrase');
+                const submit = form.onsubmit;
+                window.addEventListener('error', record);
+                try {
+                    await load('engine.js');
+                    await load('panel.js');
+                } finally {
+                    window.removeEventListener('error', record);
+                }
+                if (errors.length) throw new Error(errors.join(', '));
+                if (!submit || form.onsubmit !== submit) throw new Error('Popup initialized twice');
+                """#, arguments: [:], in: nil, contentWorld: .page)
+            print("Repeated popup injection passed")
+        }
         func submit(_ value: String) async throws {
             _ = try await popup.callAsyncJavaScript("""
                 document.getElementById('term').value = value;
