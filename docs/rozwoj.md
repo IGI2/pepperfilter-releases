@@ -69,7 +69,7 @@ Porównaj wynik z sumami dla wydania 2.1.8 Beta 1. [Instrukcja dla Safari](../sa
 
 [GitHub Actions](../.github/workflows/testy.yml) uruchamia testy po wysłaniu zmian i w PR-ach do `main` oraz `beta`, po wysłaniu tagu `v*` i na żądanie. Testy obejmują logikę filtrów, walidację dodatku dla Firefoksa i lokalne przykłady ofert w Firefoksie, Chrome, Edge i WebKit. [Wyniki ostatnich uruchomień](https://github.com/erjot74/pepperfilter-releases/actions/workflows/testy.yml)
 
-W [teście WebKit](../safari/WebKitSmoke.swift) możesz dopisać `--reinject` po ścieżce do ZIP-a. Test ponownie ładuje skrypty panelu i sprawdza, czy nie wystąpił błąd składni ani zmiana funkcji obsługującej formularz. Przy sprawdzaniu starszych wydań możesz pominąć tę opcję.
+W [teście WebKit](../safari/WebKitSmoke.swift) możesz dopisać `--reinject` po ścieżce do ZIP-a. Test najpierw sprawdza komunikat po odmowie dostępu do Pepper.pl i powrót licznika po przyznaniu dostępu w izolowanej sesji. Następnie ponownie ładuje skrypty panelu i sprawdza, czy nie wystąpił błąd składni ani zmiana funkcji obsługującej formularz. Przy sprawdzaniu starszych wydań możesz pominąć tę opcję.
 
 ## Co sprawdzić w kilka minut
 

@@ -164,7 +164,9 @@ struct WebKitSmoke {
         context.hasAccessToPrivateData = true
         context.baseURL = URL(string: "safari-web-extension://local/")!
         for permission in ext.requestedPermissions { context.setPermissionStatus(.grantedExplicitly, for: permission) }
-        for pattern in ext.requestedPermissionMatchPatterns { context.setPermissionStatus(.grantedExplicitly, for: pattern) }
+        for pattern in ext.requestedPermissionMatchPatterns {
+            context.setPermissionStatus(reinject ? .deniedExplicitly : .grantedExplicitly, for: pattern)
+        }
         try controller.load(context)
         defer { try? controller.unload(context) }
         try await context.loadBackgroundContent()
@@ -186,9 +188,29 @@ struct WebKitSmoke {
                 """
         }
         page.loadHTMLString("<!doctype html>" + cards.joined(), baseURL: url)
-        try await check(page, "document.querySelectorAll('.pepperfilter-actions').length === 6")
         let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 376, height: 600), configuration: context.webViewConfiguration!)
-        popup.load(URLRequest(url: context.baseURL.appendingPathComponent("panel.html")))
+        let panelURL = context.baseURL.appendingPathComponent("panel.html")
+        if reinject {
+            try await check(page, "document.querySelectorAll('article').length === 6 && !document.querySelector('.pepperfilter-actions')")
+            popup.load(URLRequest(url: panelURL))
+            try await check(popup, """
+                document.getElementById('stats').textContent === 'Brak dostępu do Pepper.pl' &&
+                document.getElementById('pageHint').textContent.includes('Edytuj witryny') &&
+                !document.getElementById('checkPage').hidden
+                """)
+            for pattern in ext.requestedPermissionMatchPatterns {
+                context.setPermissionStatus(.grantedExplicitly, for: pattern)
+            }
+            page.loadHTMLString("<!doctype html>" + cards.joined(), baseURL: url)
+        }
+        try await check(page, "document.querySelectorAll('.pepperfilter-actions').length === 6")
+        if reinject {
+            _ = try await popup.evaluateJavaScript("document.getElementById('checkPage').click()")
+            try await check(popup, "document.getElementById('pageHint').hidden && document.getElementById('checkPage').hidden")
+            print("Denied website access, granted access and retried")
+        } else {
+            popup.load(URLRequest(url: panelURL))
+        }
         try await check(popup, "document.getElementById('stats').textContent.includes('0 z 6')")
         // Archived releases can still run the original smoke test without this option.
         if reinject {
