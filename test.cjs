@@ -331,6 +331,48 @@ async function test(dir) {
   await testOne({ low: "1251" }, true);
   await testOne({ discount: "26" }, true);
   await testOne({ categories: "telewizor" }, true);
+  assert.equal(q("#hideCars").checked, false);
+  q("#categories").value = "telewizor";
+  q("#hideCars").checked = true;
+  await q("#hideCars").oninput();
+  assert.equal(config.hideCars, true);
+  assert.equal(config.categories, "telewizor");
+  q("#hideMoto").checked = true;
+  await q("#hideMoto").oninput();
+  assert.equal(q("#hideCars").disabled, true);
+  q("#hideMoto").checked = false;
+  await q("#hideMoto").oninput();
+  assert.equal(q("#hideCars").disabled, false);
+  assert.equal(q("#hideCars").checked, true);
+  const title = sample.querySelector(".thread-title");
+  const category = sample.querySelector('a[href*="/grupa/"]');
+  const oldTitle = title.textContent, oldCategory = category.textContent;
+  category.textContent = "Samochody";
+  await testOne({ hideCars: true }, true);
+  await testOne({ hideMoto: true }, true);
+  category.textContent = "";
+  for (const [key, example, hidden = true] of [
+    ["hideCars", "Nowe Audi A5 Limousine (2026) 2.0 TFSI 150 KM S tronic"],
+    ["hideCars", "Dywaniki do Audi A5", false],
+    ["hideCars", "LEGO Tesla Model 3", false],
+    ["hideCars", "Opony zimowe", false],
+    ["hideMoto", "Opony zimowe"],
+    ["hideTravel", "EGIPT (Marsa Alam) All Inclusive w styczniu!"],
+    ["hideTravel", "Last-minute Turcja"],
+    ["hideLastMinute", "Egipt LAST MINUTE"],
+    ["hideLastMinute", "Loty do Aten", false],
+    ["hideGames", "Gra planszowa"],
+    ["hideKids", "Pieluchy"],
+    ["hideFashion", "Buty męskie"],
+    ["hideFood", "Kawa ziarnista"],
+  ]) {
+    title.textContent = example;
+    await testOne({}, false);
+    await testOne({ [key]: true }, hidden);
+    await testOne({ [key]: true, keep: example }, false);
+  }
+  title.textContent = oldTitle;
+  category.textContent = oldCategory;
   await testOne({ localOnly: true, cities: "Torun" }, false);
   await testOne({ localOnly: true, cities: "Bydgoszcz" }, true);
   await testOne({ logic: "allegro & !smart" }, true);
