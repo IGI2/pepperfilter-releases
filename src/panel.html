@@ -7,7 +7,7 @@
     <header>
       <img src="48.png" width="32" height="32" alt="" />
       <h1>pepper<span>filter</span></h1>
-      <small>2.2.0</small>
+      <small>2.2.1</small>
       <label id="switch"
         ><b id="state"></b
         ><input
@@ -20,7 +20,11 @@
     </header>
     <main>
       <div id="quick">
-        <div id="stats" role="status"></div>
+        <div role="status" aria-atomic="true">
+          <div id="stats"></div>
+          <p id="pageHint" hidden></p>
+        </div>
+        <button id="checkPage" type="button" hidden data-en="Check again">Sprawdź ponownie</button>
         <progress
           id="ratio"
           hidden

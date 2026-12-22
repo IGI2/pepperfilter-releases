@@ -121,7 +121,7 @@
           "Ustawienia wspólne dla wszystkich kart.",
           "Settings apply to all tabs.",
         )
-      : tr("Otwórz listę okazji", "Open a deal list");
+      : tr("Sprawdzam połączenie z kartą…", "Checking the current tab…");
   }
   function setFields(c, field) {
     for (const k of textKeys) field(k).value = c[k] || "";
@@ -152,7 +152,7 @@
     if (why) {
       const reason = document.createElement("strong");
       reason.textContent = why;
-      text.prepend(reason);
+      text.append(reason);
     }
     li.append(text);
     if (!id) return li;
@@ -210,16 +210,56 @@
         .catch(() => finish(null));
     });
   }
+  // Safari declares both Pepper hosts in host_permissions. A missing URL
+  // or a failed message alone does not establish that access was denied.
+  async function pageHint(tab) {
+    const open = tr("Otwórz listę okazji na Pepper.pl", "Open a deal list on Pepper.pl");
+    if (tab?.id == null) return [open];
+    const origin = tab.url?.match(/^https:\/\/(?:www\.)?pepper\.pl\//i)?.[0];
+    if (tab.url && !origin) return [tr("Otwórz listę okazji", "Open a deal list")];
+
+    let allowed;
+    if (safari && api.permissions?.contains) {
+      try {
+        const hosts = origin ? [origin] : ["https://pepper.pl/", "https://www.pepper.pl/"];
+        const results = await Promise.all(hosts.map(host =>
+          api.permissions.contains({ origins: [host + "*"] }),
+        ));
+        if (results.every(value => value === false)) allowed = false;
+        else if (origin && results[0] === true) allowed = true;
+      } catch {
+        // Keep the advice conditional when the browser can't report access.
+      }
+    }
+    if (allowed === true) return [
+      tr("Karta Pepper.pl nie odpowiada", "Pepper.pl isn’t responding"),
+      tr("Odśwież stronę (⌘R) i ponownie otwórz panel.",
+         "Reload the page (⌘R) and reopen the popup."),
+    ];
+    const title = allowed === false
+      ? tr("Brak dostępu do Pepper.pl", "No access to Pepper.pl")
+      : origin ? tr("Sprawdź dostęp do Pepper.pl", "Check access to Pepper.pl") : open;
+    const steps = safari
+      ? tr("W Safari wybierz Ustawienia → Rozszerzenia → pepperfilter → Edytuj witryny. Zezwól na dostęp do Pepper.pl i odśwież stronę (⌘R).",
+           "In Safari, go to Settings → Extensions → pepperfilter → Edit Websites. Allow access to Pepper.pl and reload the page (⌘R).")
+      : tr("Sprawdź w ustawieniach rozszerzenia, czy pepperfilter ma dostęp do Pepper.pl. Następnie odśwież stronę.",
+           "Check that pepperfilter can access Pepper.pl in your extension settings, then reload the page.");
+    const prefix = !origin && allowed !== false ? tr("Masz już otwarte Pepper.pl? ", "Already on Pepper.pl? ") : "";
+    return [title, prefix + steps];
+  }
   let statsRequest = 0;
   async function stats() {
     if (full) return;
     const request = ++statsRequest;
-    let d;
+    let d, tab;
+    q("checkPage").disabled = true;
+    if (!q("pageHint").hidden) q("stats").textContent = tr("Sprawdzam…", "Checking…");
     for (const delay of safari ? [0, 180, 600] : [0]) {
       if (delay) await new Promise(resolve => setTimeout(resolve, delay));
       if (request !== statsRequest) return;
       try {
-        const [tab] = await api.tabs.query({ currentWindow: true, active: true });
+        tab = undefined;
+        [tab] = await api.tabs.query({ currentWindow: true, active: true });
         if (tab?.id == null) continue;
         d = delay ? await retryStats(tab.id) : await api.tabs.sendMessage(tab.id, "stats");
         if (d) break;
@@ -227,7 +267,20 @@
         // A tab may be loading or have no content script.
       }
     }
-    if (!d || request !== statsRequest) return;
+    if (request !== statsRequest) return;
+    const [title, hint] = d ? [] : await pageHint(tab);
+    if (request !== statsRequest) return;
+    q("checkPage").disabled = false;
+    q("checkPage").hidden = q("pageHint").hidden = !hint;
+    q("pageHint").textContent = hint || "";
+    if (!d) {
+      q("stats").textContent = title;
+      q("ratio").hidden = q("actions").hidden = q("reasonBox").hidden = true;
+      q("ratio").value = 0;
+      for (const id of ["deals", "pick", "reasons"]) q(id).replaceChildren();
+      q("deals").hidden = q("pick").hidden = true;
+      return;
+    }
     q("stats").textContent =
       tr(
         "Ukryto " + d.hidden + " z " + d.count + " ofert. Sklepy: ",
@@ -317,6 +370,7 @@
       stats();
     }
   });
+  q("checkPage").onclick = stats;
   stats();
   if (safari && !full) {
     window.addEventListener("focus", stats);
