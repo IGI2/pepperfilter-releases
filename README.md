@@ -38,6 +38,8 @@ Wybierz **Wszystkie ustawienia → Listy blokad**. Tutaj jeden wiersz oznacza je
 
 Frazy w polu **Wyjątki w tytule** mają pierwszeństwo przed blokadami.
 
+W panelu wybierz **Pokaż ukryte okazje**. Jeśli ofertę ukryła fraza w tytule, pod nazwą oferty zobaczysz jej zapis z listy, np. **Fraza w tytule · „TCL”**. Gdy pasuje kilka fraz, zobaczysz pierwszą z listy.
+
 ![Ustawienia pepperfilter w makiecie Safari. W polu Frazy w tytule widać trzy osobne wpisy — TCL, Hisense i 1,5 l.](pepperfilter-options.png)
 
 </details>

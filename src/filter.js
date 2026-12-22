@@ -90,7 +90,9 @@
       return tr("Sklep", "Store") + " · " + d.store;
     if (rules.users.includes(norm(d.user)))
       return tr("Autor", "Author") + " · " + d.user;
-    if (rules.titles.some((s) => t.includes(s))) return tr("Tytuł", "Title");
+    const match = rules.titles.find(({ key }) => t.includes(key));
+    if (match)
+      return tr(`Fraza w tytule · „${match.phrase}”`, `Title phrase · “${match.phrase}”`);
     if (c.expired && d.expired) return tr("Wygasła", "Expired");
     if (c.sponsored && d.sponsored) return tr("Sponsorowana", "Sponsored");
     if (c.minimum && d.temp < +c.minimum)
@@ -339,11 +341,13 @@
   function update(c = {}) {
     config = c;
     rules = Object.fromEntries(
-      ["keep", "stores", "titles", "users", "categories", "cities"].map((k) => [
+      ["keep", "stores", "users", "categories", "cities"].map((k) => [
         k,
         lines(c[k]),
       ]),
     );
+    // Match normalized text, but show the first matching phrase as saved.
+    rules.titles = rows(c.titles).map(phrase => ({ phrase, key: norm(phrase) }));
     skipped = new Set(rows(c.skipped).map(dealId));
     restored = new Set(rows(c.restored).map(dealId));
     try {

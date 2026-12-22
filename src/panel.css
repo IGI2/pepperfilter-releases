@@ -471,7 +471,7 @@ dialog .row {
 
 .dealRow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .dealRow div { min-width:0; }
-.dealRow strong { display:block; margin-bottom:2px; }
+.dealRow strong { display:block; margin-top:2px; color:var(--accent); font-weight:600; }
 .dealRow button { flex:none; padding:6px 8px; font-size:12px; }
 #manualRows, #exceptionRows { max-height:260px; font-size:14px; }
 #reasons { max-height:188px; }
