@@ -7,7 +7,7 @@
     <header>
       <img src="48.png" width="32" height="32" alt="" />
       <h1>pepper<span>filter</span></h1>
-      <small>2.1.10</small>
+      <small>2.2.0</small>
       <label id="switch"
         ><b id="state"></b
         ><input
@@ -61,6 +61,7 @@
       </div>
       <nav>
         <button data-section="lists" data-en="Block lists">Listy blokad</button>
+        <button data-section="topicsPage" data-en="Topics">Tematy</button>
         <button data-section="limits" data-en="Deal criteria">
           Warunki ofert
         </button>
@@ -137,6 +138,16 @@
             >
             <textarea id="skipped" placeholder="123456 Telewizor TCL"></textarea>
           </details>
+        </section>
+        <section id="topicsPage">
+          <h2 data-en="Hide deals by topic">Ukrywaj okazje według tematu</h2>
+          <p data-en="Choose a topic or just its subtopic. A broader filter includes the indented option.">
+            Zaznacz cały temat lub tylko podkategorię. Szerszy filtr obejmuje też opcję z wcięciem.
+          </p>
+          <div id="topicChoices"></div>
+          <p data-en="Matches use category labels and typical Polish title phrases. Some deals may be missed or hidden by mistake. Title exceptions take priority.">
+            Filtry rozpoznają etykiety i typowe zwroty w tytułach. Mogą pominąć okazję lub ukryć ją omyłkowo. Wyjątki w tytule mają pierwszeństwo.
+          </p>
         </section>
         <section id="limits">
           <h2 data-en="Deal criteria">Warunki oferty</h2>

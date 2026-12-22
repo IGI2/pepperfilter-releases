@@ -33,7 +33,8 @@ Chrome: chrome://extensions/ -> Tryb dewelopera -> Załaduj rozpakowane
 -> folder Chrome-Edge.
 Edge: edge://extensions/ -> Tryb dewelopera -> Załaduj rozpakowane
 -> folder Chrome-Edge.
-Instrukcje: https://github.com/erjot74/pepperfilter-releases/blob/v{version}-beta.1/docs/instalacja.md
+Wszystkie ustawienia → Tematy → zaznacz Last minute i Samochody.
+Instrukcje: https://github.com/erjot74/pepperfilter-releases/blob/main/docs/instalacja.md
 """
 with zipfile.ZipFile(desktop, "x") as archive:
     archive.writestr(zipfile.ZipInfo("START.txt"), start.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)

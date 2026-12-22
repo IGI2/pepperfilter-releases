@@ -467,3 +467,13 @@ dialog .row {
 .dealRow button { flex:none; padding:6px 8px; font-size:12px; }
 #manualRows, #exceptionRows { max-height:260px; font-size:14px; }
 #reasons { max-height:188px; }
+
+#topicChoices label {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+#topicChoices .subtopic {
+  padding-left: 28px;
+  font-weight: normal;
+}
