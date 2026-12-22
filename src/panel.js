@@ -58,6 +58,18 @@
     q("pay").onclick = () => q("donate").close();
   }
   configureSupport(supportLink);
+  for (const topic of topics) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = topic.key;
+    const name = document.createElement("span");
+    name.dataset.en = topic.en;
+    name.textContent = topic.pl;
+    if (topic.parent) label.className = "subtopic";
+    label.append(box, name);
+    q("topicChoices").append(label);
+  }
   const links = [...document.querySelectorAll("nav button")];
   function page(section) {
     for (const link of links) {
@@ -118,8 +130,17 @@
     field("theme").value = c.theme || "auto";
     field("language").value = c.language || "pl";
   }
+  function showInheritedTopics() {
+    for (const {key, parent} of topics) {
+      if (!parent) continue;
+      const inherited = q(parent).checked;
+      q(key).disabled = inherited;
+      q(key).indeterminate = inherited;
+    }
+  }
   function fill(c) {
     setFields(c, q);
+    showInheritedTopics();
     appearance();
     lists();
   }
@@ -305,6 +326,7 @@
   }
   for (const k of fieldIds) {
     q(k).oninput = () => {
+      if (topics.some(t => t.key === k)) showInheritedTopics();
       if (k === "skipped") {
         const ids = new Set(rows(q(k).value).map(dealId));
         q("restored").value = rows(q("restored").value).filter(row => !ids.has(dealId(row))).join("\n");
