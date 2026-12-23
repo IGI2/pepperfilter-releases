@@ -20,12 +20,9 @@
   </strong>
 </p>
 
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/safari-galeria-pionowo.png">
-  <img src="pepperfilter.png" alt="Jasny i ciemny panel Safari na przykładowych danych. Z ośmiu ofert zniknęły dwie. Telewizor ukryła fraza „TCL”, a słuchawki blokada sklepu Allegro.">
-</picture>
+![Makieta Safari z panelem pepperfilter 2.2.2. Po ukryciu telewizorów TCL i Hisense z pięciu przykładowych ofert zostały trzy.](pepperfilter.png)
 
-<p align="center"><em>Panel Safari w jasnym i ciemnym motywie. Kliknij <strong>Przywróć</strong>, żeby odzyskać jedną ofertę bez wyłączania filtra.</em></p>
+<p align="center"><em>pepperfilter 2.2.2 w Safari na przykładowej stronie. Przy każdej ukrytej ofercie widać powód i przycisk <strong>Przywróć</strong>.</em></p>
 
 ## Pierwszy filtr
 
@@ -62,7 +59,14 @@ Kliknij papryczkę obok głosów przy ofercie i wybierz **Ukryj**. Z tego samego
 
 Żeby przywrócić ofertę, otwórz panel na pasku przeglądarki. Jeśli lista ukrytych okazji jest zwinięta, rozwiń ją. Kliknij **Przywróć** przy wybranej pozycji.
 
-Po przywróceniu telewizora z przykładu na liście ukrytych ofert zostają tylko słuchawki. Filtr „TCL” nadal działa dla innych ofert.
+Tak wygląda panel Safari w jasnym i ciemnym motywie. W tym przykładzie fraza „TCL” ukryła telewizor, a blokada sklepu Allegro ukryła słuchawki.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/safari-galeria-pionowo.png">
+  <img src="docs/safari-galeria.png" alt="Jasny i ciemny panel Safari na przykładowych danych. Z ośmiu ofert zniknęły dwie. Telewizor ukryła fraza „TCL”, a słuchawki blokada sklepu Allegro.">
+</picture>
+
+Po przywróceniu telewizora na liście ukrytych ofert zostają tylko słuchawki. Filtr „TCL” nadal działa dla innych ofert.
 
 <p align="center"><img src="docs/safari-przywrocono.png" width="376" alt="Po przywróceniu telewizora panel Safari pokazuje jedną ukrytą ofertę i potwierdzenie „Przywrócono okazję”."></p>
 
